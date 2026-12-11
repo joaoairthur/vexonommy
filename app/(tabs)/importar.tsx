@@ -12,11 +12,11 @@ import { Card, Chip, SectionHeader, Txt } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
 import { bancoDoNome, detectarBanco, finalDoArquivo, type Banco } from "../../lib/bancos";
 import { lerTextoDoPdf, lerTextoDoPrint, podeLerNoAparelho } from "../../lib/lerNoAparelho";
-import { interpretarTextoFatura, juntarSemRepetir } from "../../lib/textoFatura";
+import { interpretarTextoFatura, juntarSemRepetir, mesDaFatura } from "../../lib/textoFatura";
 import type { Bruto } from "../../lib/extratos";
 
 const NAO_E_GASTO_TEXTO = /pagamento (recebido|efetuado|de fatura)|estorno|reembolso/i;
-import { brl, shortDate } from "../../lib/format";
+import { brl, monthLabel, shortDate } from "../../lib/format";
 import { lerCSV, lerOFX, lerTexto, paraRascunhos, tipoDoArquivo, type TipoArquivo } from "../../lib/importar";
 import { useStore } from "../../lib/store";
 import { useTheme } from "../../lib/theme";
@@ -180,7 +180,11 @@ export default function Importar() {
             try {
               if (!podeLerNoAparelho) throw new Error("Por enquanto a leitura de prints funciona no app pelo navegador ou instalado na tela inicial.");
               const texto = g.tipo === "pdf" ? await lerTextoDoPdf(g.uri, g.file) : await lerTextoDoPrint(g.uri, g.file);
-              const achados = interpretarTextoFatura(texto, month);
+              // o mês vem do vencimento escrito na fatura; sem vencimento, o mês aberto no app
+              const mesFatura = mesDaFatura(texto, month);
+              const achados = interpretarTextoFatura(texto, mesFatura, { exigirData: g.tipo === "pdf" });
+              if (achados.length && mesFatura !== month)
+                msgs.push(`${g.nome}: fatura de ${monthLabel(mesFatura).toLowerCase()}. Os lançamentos vão para esse mês.`);
               if (!achados.length)
                 msgs.push(
                   g.tipo === "pdf"

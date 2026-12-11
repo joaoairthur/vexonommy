@@ -19,9 +19,9 @@ const PARCELA = /parcela\s*(\d{1,2})\s*(?:de|\/)\s*(\d{1,2})|\b(\d{1,2})\s*\/\s*
 
 /** linhas que não são compras */
 const RUIDO =
-  /\b(total|subtotal|limite|saldo|dispon[ií]vel|fatura (atual|fechada|aberta|anterior)|pagamento m[ií]nimo|vencimento|valor da fatura|resumo|cotação|iof total)\b/i;
+  /\b(total|subtotal|limite|saldo|dispon[ií]vel|fatura (atual|fechada|aberta|anterior)|pagamento m[ií]nimo|valor m[ií]nimo|vencimento|valor da fatura|resumo|cota[cç][aã]o|iof|cet|a\.m\.?|a\.a\.?|juros (do|de|e)|parcelamento de fatura|fatura parcelada|compras parceladas|lan[cç]amentos futuros|saque|tarifa de|consumos de|multa|encargos|\d+\s*\+\s*\[?\d+\]?\s*x)\b/i;
 /** créditos: não são gastos */
-const CREDITO = /pagamento (recebido|efetuado|de fatura)|\bpagto\b|estorno|cr[eé]dito|reembolso|devolu[cç][aã]o|cashback/i;
+const CREDITO = /pagamento (recebido|efetuado|de fatura|da fatura|fatura)|pagamentos e|\bpagto\b|estorno|cr[eé]dito|reembolso|devolu[cç][aã]o|cashback/i;
 
 function mesDoTexto(t: string) {
   return MESES[t.slice(0, 3).toLowerCase()] ?? 0;
@@ -54,7 +54,12 @@ function montarData(dia: number, mes: number, ano: number | null, ref: string) {
  * Separa as compras do texto. `mesRef` é o mês da fatura (AAAA-MM), usado para completar o ano
  * e como data quando o print não mostra a data da compra.
  */
-export function interpretarTextoFatura(texto: string, mesRef: string): Bruto[] {
+export function interpretarTextoFatura(
+  texto: string,
+  mesRef: string,
+  /** PDF de fatura: toda compra tem a data na coluna da esquerda. Linhas sem data são texto explicativo. */
+  { exigirData = false }: { exigirData?: boolean } = {},
+): Bruto[] {
   const linhas = texto
     .split(/\r?\n/)
     .map((l) => l.replace(/\s+/g, " ").trim())
@@ -104,6 +109,10 @@ export function interpretarTextoFatura(texto: string, mesRef: string): Bruto[] {
     // data no começo da linha ("12/11 IFOOD")
     let data = dataAtual;
     const di = DATA_INICIO.exec(resto);
+    if (exigirData && !di) {
+      descricaoPendente = null;
+      continue;
+    }
     if (di) {
       const mes = di[2] ? Number(di[2]) : mesDoTexto(di[4] ?? "");
       const d = montarData(Number(di[1]), mes, di[3] ? Number(di[3]) : null, mesRef);
@@ -164,4 +173,33 @@ export function juntarSemRepetir(listas: Bruto[][]): Bruto[] {
     }
   }
   return saida;
+}
+
+const MES_NOME = new RegExp(`${NOME_MES}`, "i");
+
+/**
+ * Mês da fatura pelo vencimento escrito nela ("Vencimento: 17/11/2026", "Vence em 17/dez").
+ * Sem vencimento legível, usa `padrao` (o mês aberto no app).
+ */
+export function mesDaFatura(texto: string, padrao: string): string {
+  const [anoPadrao] = padrao.split("-").map(Number);
+  const num = /venc\w*\s*(?:em|:)?\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/i.exec(texto);
+  if (num) {
+    const a = Number(num[3]) < 100 ? 2000 + Number(num[3]) : Number(num[3]);
+    return `${a}-${String(Number(num[2])).padStart(2, "0")}`;
+  }
+  const nome = new RegExp(`venc\\w*\\s*(?:em|:)?\\s*\\d{1,2}\\s*(?:\\/|de)?\\s*${NOME_MES}`, "i").exec(texto);
+  if (nome) {
+    const m = MES_NOME.exec(nome[0].replace(/^venc\w*/i, ""));
+    const mes = m ? mesDoTexto(m[1]) : 0;
+    if (mes) {
+      // sem ano no print: o mais próximo do mês aberto (fatura de jan vista em dez é do ano seguinte)
+      const [, mesPadrao] = padrao.split("-").map(Number);
+      let a = anoPadrao;
+      if (mes - mesPadrao > 6) a -= 1;
+      if (mesPadrao - mes > 6) a += 1;
+      return `${a}-${String(mes).padStart(2, "0")}`;
+    }
+  }
+  return padrao;
 }
