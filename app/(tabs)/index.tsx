@@ -24,7 +24,7 @@ export default function Inicio() {
   return (
     <Screen>
       <View className="mb-4 flex-row items-center">
-        <Image source={require("../../assets/mascot.png")} style={{ width: 34, height: 44 }} resizeMode="contain" accessibilityLabel="vexonommy" />
+        <Image source={require("../../assets/mascot.png")} style={{ width: 44, height: 44 }} resizeMode="contain" accessibilityLabel="vexonommy" />
         <Txt w="bold" className="ml-2 flex-1 text-xl">
           vexonommy
         </Txt>

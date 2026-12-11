@@ -43,7 +43,7 @@ export default function Login() {
   const { height } = useWindowDimensions();
   const [entrando, setEntrando] = useState(false);
   const [demo, setDemo] = useState(mode === "demo");
-  const logoH = Math.min(height * 0.34, 280);
+  const logoH = Math.min(height * 0.3, 260);
 
   async function google() {
     setEntrando(true);
@@ -65,10 +65,13 @@ export default function Login() {
           <Image
             source={LOGO}
             accessibilityLabel="vexonommy"
-            style={{ height: logoH, width: logoH * 0.755 }}
+            style={{ height: logoH, width: logoH }}
             resizeMode="contain"
           />
-          <Txt w="semibold" className="mt-6 text-center text-2xl">
+          <Txt w="bold" className="mt-2 text-center text-4xl tracking-tight">
+            vexonommy
+          </Txt>
+          <Txt w="semibold" className="mt-5 text-center text-2xl">
             O dinheiro de vocês,{"\n"}num só lugar
           </Txt>
           <Txt tone="muted" className="mb-8 mt-2 text-center text-sm">

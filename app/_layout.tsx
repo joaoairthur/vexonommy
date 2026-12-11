@@ -52,7 +52,7 @@ function Portao() {
       </Stack>
       {carregando ? (
         <View className="absolute inset-0 items-center justify-center bg-bg">
-          <Image source={require("../assets/mascot.png")} style={{ width: 120, height: 150 }} resizeMode="contain" />
+          <Image source={require("../assets/mascot.png")} style={{ width: 150, height: 150 }} resizeMode="contain" />
           <ActivityIndicator className="mt-6" color="#C99BFF" />
         </View>
       ) : null}
