@@ -30,13 +30,19 @@ interface AuthCtx {
 
 const Ctx = createContext<AuthCtx | null>(null);
 
+/** "joão arthur oliveira" → "João"; e-mail → parte antes do @ */
+function primeiroNome(texto: string) {
+  const p = texto.split("@")[0].trim().split(/\s+/)[0] || "Você";
+  return p.charAt(0).toLocaleUpperCase("pt-BR") + p.slice(1).toLocaleLowerCase("pt-BR");
+}
+
 function toUser(s: Session | null): AuthUser | null {
   if (!s) return null;
   const m = s.user.user_metadata ?? {};
   return {
     id: s.user.id,
     email: s.user.email ?? "",
-    nome: (m.full_name || m.name || s.user.email || "Você").split(" ")[0],
+    nome: primeiroNome(m.full_name || m.name || s.user.email || "Você"),
     foto: m.avatar_url || m.picture,
   };
 }
