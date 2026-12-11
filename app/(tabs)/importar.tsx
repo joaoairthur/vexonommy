@@ -11,6 +11,7 @@ import { Card, Chip, SectionHeader, Txt } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
 import { bancoDoNome, detectarBanco, finalDoArquivo, type Banco } from "../../lib/bancos";
 import { extrairLancamentos } from "../../lib/extract";
+import { ehGasto, lerFaturaComIA } from "../../lib/lerFaturaIA";
 import { brl, shortDate } from "../../lib/format";
 import { lerCSV, lerOFX, lerTexto, paraRascunhos, tipoDoArquivo, type TipoArquivo } from "../../lib/importar";
 import { useStore } from "../../lib/store";
@@ -28,6 +29,10 @@ interface Escolhido {
   banco?: Banco | null;
   final?: string | null;
   cardId?: string | null;
+  /** para preparar o print antes de mandar para a IA */
+  largura?: number;
+  altura?: number;
+  file?: Blob;
 }
 
 const ROTULO: Record<TipoArquivo, string> = { imagem: "Print", pdf: "PDF", ofx: "OFX", csv: "CSV", outro: "Arquivo" };
@@ -51,6 +56,7 @@ export default function Importar() {
   const [salvando, setSalvando] = useState(false);
   const [editando, setEditando] = useState<string | null>(null);
   const [criando, setCriando] = useState<string | null>(null);
+  const [etapa, setEtapa] = useState<string | null>(null);
 
   function adicionar(novos: Escolhido[]) {
     setArquivos((prev) => [...prev, ...novos]);
@@ -73,6 +79,9 @@ export default function Importar() {
           nome,
           uri: a.uri,
           tipo: "imagem" as const,
+          largura: a.width,
+          altura: a.height,
+          file: (a as { file?: Blob }).file,
           banco,
           cardId: cartaoQueCombina(cards, banco)?.id ?? cards[0]?.id ?? null,
         };
@@ -108,6 +117,7 @@ export default function Importar() {
         uri: a.uri,
         tipo,
         asset: a,
+        file: a.file,
         texto,
         banco,
         final,
@@ -149,16 +159,54 @@ export default function Importar() {
         }
       }
       const visuais = arquivos.filter((x) => x.tipo === "imagem" || x.tipo === "pdf");
-      if (visuais.length) {
-        if (mode === "demo") {
-          const card = cards.find((c) => c.id === visuais[0].cardId);
-          lista.push(...(await extrairLancamentos(visuais.map((v) => v.uri), card?.id ?? "", card?.owner ?? me, month)));
-          msgs.push("Demonstração: prints e PDFs mostram lançamentos de exemplo.");
-        } else {
-          msgs.push(
-            `${visuais.length} print(s)/PDF ainda não são lidos automaticamente; a leitura por IA está a caminho. Use o OFX ou CSV da fatura para importar agora.`,
-          );
+      if (visuais.length && mode === "demo") {
+        const card = cards.find((c) => c.id === visuais[0].cardId);
+        lista.push(...(await extrairLancamentos(visuais.map((v) => v.uri), card?.id ?? "", card?.owner ?? me, month)));
+        msgs.push("Demonstração: prints e PDFs mostram lançamentos de exemplo.");
+      } else if (visuais.length) {
+        // prints/PDF do mesmo cartão vão juntos: a IA junta prints que se sobrepõem sem repetir linhas
+        const grupos = new Map<string, Escolhido[]>();
+        for (const v of visuais) {
+          const k = v.cardId ?? "";
+          grupos.set(k, [...(grupos.get(k) ?? []), v]);
         }
+        for (const [cardId, grupo] of grupos) {
+          setEtapa(`Lendo ${grupo.length} ${grupo.length === 1 ? "arquivo" : "arquivos"} com IA...`);
+          try {
+            const r = await lerFaturaComIA(
+              grupo.map((g) => ({ uri: g.uri, tipo: g.tipo as "imagem" | "pdf", file: g.file, largura: g.largura, altura: g.altura })),
+              month,
+            );
+            // sem cartão escolhido: tenta casar com o banco e o final que a IA leu
+            const bancoIA = r.banco ? bancoDoNome(r.banco) : null;
+            const card = cards.find((c) => c.id === cardId) ?? cartaoQueCombina(cards, bancoIA, r.final_cartao);
+            const gastos = r.lancamentos.filter(ehGasto);
+            const fora = r.lancamentos.length - gastos.length;
+            lista.push(
+              ...paraRascunhos(
+                gastos.map((l) => ({
+                  date: l.data,
+                  title: l.parcela ? `${l.descricao} (${l.parcela})` : l.descricao,
+                  valor: l.valor,
+                  categoria: l.categoria,
+                })),
+                card?.id ?? "",
+                card?.owner ?? me,
+                all,
+                `ia-${grupo[0].id}`,
+              ),
+            );
+            msgs.push(
+              `IA: ${gastos.length} gasto(s) em ${grupo.length} arquivo(s)` +
+                (r.banco ? ` · ${r.banco}${r.final_cartao ? ` final ${r.final_cartao}` : ""}` : "") +
+                (fora ? ` · ${fora} pagamento(s)/estorno(s) deixados de fora` : "") +
+                ". Confira os valores antes de salvar.",
+            );
+          } catch (e) {
+            msgs.push(e instanceof Error ? e.message : "Não consegui ler os prints.");
+          }
+        }
+        setEtapa(null);
       }
       const dups = lista.filter((d) => d.duplicado).length;
       if (dups) msgs.push(`${dups} lançamento(s) já existiam e ficaram desmarcados.`);
@@ -189,8 +237,8 @@ export default function Importar() {
   return (
     <Screen title="Importar fatura">
       <Txt tone="muted" className="mb-4">
-        Envie a fatura de cada cartão. OFX e CSV são lidos na hora: o app reconhece o banco, separa por cartão e sugere a
-        finalidade. Você revisa antes de salvar.
+        Envie a fatura de cada cartão: prints, PDF, OFX ou CSV. Prints e PDF são lidos por IA; OFX e CSV na hora. O app
+        reconhece o banco, separa por cartão e sugere a finalidade. Você revisa antes de salvar.
       </Txt>
 
       <View className="flex-row gap-3">
@@ -306,7 +354,7 @@ export default function Importar() {
           >
             {lendo ? <ActivityIndicator color="#fff" /> : null}
             <Txt w="semibold" tone="onPrimary" className={lendo ? "ml-2" : ""}>
-              {lendo ? "Lendo..." : `Ler ${arquivos.length} ${arquivos.length === 1 ? "arquivo" : "arquivos"}`}
+              {lendo ? etapa ?? "Lendo..." : `Ler ${arquivos.length} ${arquivos.length === 1 ? "arquivo" : "arquivos"}`}
             </Txt>
           </Pressable>
           {semCartao ? (

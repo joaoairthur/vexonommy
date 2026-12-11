@@ -53,11 +53,13 @@ function titulo(txt: string) {
   return txt.replace(/\s+/g, " ").trim().slice(0, 80) || "Lançamento";
 }
 
-interface Bruto {
+export interface Bruto {
   date: string;
   title: string;
   /** como veio no arquivo (sinal original) */
   valor: number;
+  /** finalidade já definida (ex.: pela leitura por IA) */
+  categoria?: Category;
 }
 
 /**
@@ -172,7 +174,7 @@ export function paraRascunhos(
       title: b.title,
       date: b.date,
       amount: Math.round(b.valor * 100) / 100,
-      category: sugerirCategoria(b.title),
+      category: b.categoria ?? sugerirCategoria(b.title),
       payer,
       card: cardId,
       selected: !duplicado,
