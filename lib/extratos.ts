@@ -4,6 +4,8 @@ import type { Category, Draft, Transaction, Who } from "./types";
 const REGRAS: [RegExp, Category][] = [
   [/ifood|i food|rappi|ze delivery|zé delivery|aiqfome/i, "iFood"],
   [/posto|shell|ipiranga|petrobras|br mania|combust|gasolina|ale comb/i, "Combustível"],
+  // lojas online antes do "mercado" do supermercado (MERCADOLIVRE não é supermercado)
+  [/mercado ?livre|mercadolivre|\bmeli\b|shopee|amazon|aliexpress|shein|magalu|magazine luiza|americanas|kabum/i, "Compras"],
   [/supermerc|mercado|carrefour|p[aã]o de a[cç]ucar|assa[ií]|atacad|extra |hortifruti|sams club|dia brasil|zaffari|savegnago|condor|oba /i, "Supermercado"],
   [/uber|99app|99 pop|99\*|cabify|taxi|t[aá]xi|metr[oô]|sptrans|bilhete|estapar|sem parar|veloe|conectcar/i, "Transporte"],
   [/farm[aá]cia|drogasil|droga ?raia|\braia\b|pague menos|panvel|drogaria|ultrafarma|s[aã]o jo[aã]o farm|nissei/i, "Farmácia"],
@@ -58,7 +60,7 @@ export interface Bruto {
   title: string;
   /** como veio no arquivo (sinal original) */
   valor: number;
-  /** finalidade já definida (ex.: pela leitura por IA) */
+  /** finalidade já definida, quando o arquivo já traz */
   categoria?: Category;
 }
 

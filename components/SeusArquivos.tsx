@@ -16,8 +16,8 @@ export function SeusArquivos({ compacto = false }: { compacto?: boolean }) {
     {
       Icone: ImageIcon,
       cor: theme.soft,
-      titulo: "Prints e PDF não ficam guardados",
-      texto: "São enviados só para a leitura por IA (Anthropic) e descartados pelo vexonommy assim que os lançamentos voltam.",
+      titulo: "Prints e PDF também não saem do celular",
+      texto: "São lidos aqui no seu aparelho, sem IA, e não saem dele. Só os lançamentos que você confirmar são salvos.",
     },
     {
       Icone: ShieldCheck,

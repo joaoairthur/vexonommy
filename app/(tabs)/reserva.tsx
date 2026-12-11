@@ -18,7 +18,7 @@ function lerValor(txt: string) {
   return Number.isFinite(n) ? n : NaN;
 }
 
-/** Digitar o saldo atual de cada pessoa (grátis, não depende da IA). */
+/** Digitar o saldo atual de cada pessoa . */
 function SaldoManual({ who, atual, onFechar }: { who: Who; atual: number; onFechar: () => void }) {
   const { nomes, ajustarReserva } = useStore();
   const [txt, setTxt] = useState(atual.toFixed(2).replace(".", ","));

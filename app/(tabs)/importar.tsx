@@ -11,8 +11,11 @@ import { Screen } from "../../components/Screen";
 import { Card, Chip, SectionHeader, Txt } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
 import { bancoDoNome, detectarBanco, finalDoArquivo, type Banco } from "../../lib/bancos";
-import { extrairLancamentos } from "../../lib/extract";
-import { ehGasto, lerFaturaComIA } from "../../lib/lerFaturaIA";
+import { lerTextoDoPdf, lerTextoDoPrint, podeLerNoAparelho } from "../../lib/lerNoAparelho";
+import { interpretarTextoFatura, juntarSemRepetir } from "../../lib/textoFatura";
+import type { Bruto } from "../../lib/extratos";
+
+const NAO_E_GASTO_TEXTO = /pagamento (recebido|efetuado|de fatura)|estorno|reembolso/i;
 import { brl, shortDate } from "../../lib/format";
 import { lerCSV, lerOFX, lerTexto, paraRascunhos, tipoDoArquivo, type TipoArquivo } from "../../lib/importar";
 import { useStore } from "../../lib/store";
@@ -30,7 +33,7 @@ interface Escolhido {
   banco?: Banco | null;
   final?: string | null;
   cardId?: string | null;
-  /** para preparar o print antes de mandar para a IA */
+  /** para preparar o print antes da leitura no aparelho */
   largura?: number;
   altura?: number;
   file?: Blob;
@@ -160,51 +163,39 @@ export default function Importar() {
         }
       }
       const visuais = arquivos.filter((x) => x.tipo === "imagem" || x.tipo === "pdf");
-      if (visuais.length && mode === "demo") {
-        const card = cards.find((c) => c.id === visuais[0].cardId);
-        lista.push(...(await extrairLancamentos(visuais.map((v) => v.uri), card?.id ?? "", card?.owner ?? me, month)));
-        msgs.push("Demonstração: prints e PDFs mostram lançamentos de exemplo.");
-      } else if (visuais.length) {
-        // prints/PDF do mesmo cartão vão juntos: a IA junta prints que se sobrepõem sem repetir linhas
+      if (visuais.length) {
+        // lidos no próprio aparelho (OCR para prints, texto para PDF), sem IA e sem enviar o arquivo
         const grupos = new Map<string, Escolhido[]>();
         for (const v of visuais) {
           const k = v.cardId ?? "";
           grupos.set(k, [...(grupos.get(k) ?? []), v]);
         }
         for (const [cardId, grupo] of grupos) {
-          setEtapa(`Lendo ${grupo.length} ${grupo.length === 1 ? "arquivo" : "arquivos"} com IA...`);
-          try {
-            const r = await lerFaturaComIA(
-              grupo.map((g) => ({ uri: g.uri, tipo: g.tipo as "imagem" | "pdf", file: g.file, largura: g.largura, altura: g.altura })),
-              month,
+          const card = cards.find((c) => c.id === cardId);
+          const porArquivo: Bruto[][] = [];
+          for (const [i, g] of grupo.entries()) {
+            setEtapa(
+              grupo.length > 1 ? `Lendo arquivo ${i + 1} de ${grupo.length}...` : g.tipo === "pdf" ? "Lendo o PDF..." : "Lendo o print...",
             );
-            // sem cartão escolhido: tenta casar com o banco e o final que a IA leu
-            const bancoIA = r.banco ? bancoDoNome(r.banco) : null;
-            const card = cards.find((c) => c.id === cardId) ?? cartaoQueCombina(cards, bancoIA, r.final_cartao);
-            const gastos = r.lancamentos.filter(ehGasto);
-            const fora = r.lancamentos.length - gastos.length;
-            lista.push(
-              ...paraRascunhos(
-                gastos.map((l) => ({
-                  date: l.data,
-                  title: l.parcela ? `${l.descricao} (${l.parcela})` : l.descricao,
-                  valor: l.valor,
-                  categoria: l.categoria,
-                })),
-                card?.id ?? "",
-                card?.owner ?? me,
-                all,
-                `ia-${grupo[0].id}`,
-              ),
-            );
-            msgs.push(
-              `IA: ${gastos.length} gasto(s) em ${grupo.length} arquivo(s)` +
-                (r.banco ? ` · ${r.banco}${r.final_cartao ? ` final ${r.final_cartao}` : ""}` : "") +
-                (fora ? ` · ${fora} pagamento(s)/estorno(s) deixados de fora` : "") +
-                ". Confira os valores antes de salvar.",
-            );
-          } catch (e) {
-            msgs.push(e instanceof Error ? e.message : "Não consegui ler os prints.");
+            try {
+              if (!podeLerNoAparelho) throw new Error("Por enquanto a leitura de prints funciona no app pelo navegador ou instalado na tela inicial.");
+              const texto = g.tipo === "pdf" ? await lerTextoDoPdf(g.uri, g.file) : await lerTextoDoPrint(g.uri, g.file);
+              const achados = interpretarTextoFatura(texto, month);
+              if (!achados.length)
+                msgs.push(
+                  g.tipo === "pdf"
+                    ? `${g.nome}: não achei compras no texto do PDF. Se for um PDF escaneado, mande um print da lista.`
+                    : `${g.nome}: não consegui separar compras. Tente um print mais nítido, só da lista de compras.`,
+                );
+              porArquivo.push(achados);
+            } catch (e) {
+              msgs.push(`${g.nome}: ${e instanceof Error ? e.message : "não consegui ler."}`);
+            }
+          }
+          const gastos = juntarSemRepetir(porArquivo).filter((b) => !NAO_E_GASTO_TEXTO.test(b.title));
+          if (gastos.length) {
+            lista.push(...paraRascunhos(gastos, card?.id ?? "", card?.owner ?? me, all, `print-${grupo[0].id}`));
+            msgs.push(`${gastos.length} compra(s) separada(s). Confira valores e datas antes de salvar: a leitura de imagem pode errar.`);
           }
         }
         setEtapa(null);
@@ -238,7 +229,7 @@ export default function Importar() {
   return (
     <Screen title="Importar fatura">
       <Txt tone="muted" className="mb-4">
-        Envie a fatura de cada cartão: prints, PDF, OFX ou CSV. Prints e PDF são lidos por IA; OFX e CSV na hora. O app
+        Envie a fatura de cada cartão: prints, PDF, OFX ou CSV. Tudo é lido aqui no seu aparelho, sem IA. O app
         reconhece o banco, separa por cartão e sugere a finalidade. Você revisa antes de salvar.
       </Txt>
       <View className="mb-4">
