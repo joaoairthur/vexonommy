@@ -1,10 +1,33 @@
 import { Tabs } from "expo-router";
 import { ChartPie, House, Receipt, Sparkles } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Platform } from "react-native";
+import type { ReactNode } from "react";
+import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconeGato } from "../../components/IconeGato";
+import { Txt } from "../../components/ui";
 import { useTheme } from "../../lib/theme";
+
+/** Ícone da aba: a ativa ganha pílula de fundo, traço mais grosso e texto em negrito — não depende só da cor. */
+function Aba({ focused, children }: { focused: boolean; children: ReactNode }) {
+  const { theme } = useTheme();
+  return (
+    <View
+      style={{
+        width: 56,
+        height: 30,
+        borderRadius: 15,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: focused ? `${theme.primary}33` : "transparent",
+        borderWidth: focused ? 1 : 0,
+        borderColor: `${theme.primary}88`,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const { theme } = useTheme();
@@ -27,27 +50,52 @@ export default function TabsLayout() {
           overflow: "visible",
         },
         tabBarItemStyle: { paddingVertical: 2 },
-        tabBarLabelStyle: { fontFamily: "Inter_500Medium", fontSize: 11, marginTop: 2 },
+        tabBarLabelStyle: { fontSize: 11, marginTop: 2 },
+        tabBarLabel: ({ focused, color, children }) => (
+          <Txt
+            style={{ color, fontSize: 11, marginTop: 2, fontFamily: focused ? "Inter_700Bold" : "Inter_500Medium" }}
+          >
+            {children}
+          </Txt>
+        ),
       }}
     >
       <Tabs.Screen
         name="index"
-        options={{ title: "Início", tabBarIcon: ({ color }) => <House size={22} color={color} /> }}
+        options={{ title: "Início", tabBarIcon: ({ color, focused }) => (
+            <Aba focused={focused}>
+              <House size={22} color={color} strokeWidth={focused ? 2.6 : 1.8} />
+            </Aba>
+          ) }}
       />
       <Tabs.Screen
         name="gastos"
-        options={{ title: "Gastos", tabBarIcon: ({ color }) => <Receipt size={22} color={color} /> }}
+        options={{ title: "Gastos", tabBarIcon: ({ color, focused }) => (
+            <Aba focused={focused}>
+              <Receipt size={22} color={color} strokeWidth={focused ? 2.6 : 1.8} />
+            </Aba>
+          ) }}
       />
       <Tabs.Screen
         name="importar"
         options={{
           title: "Importar",
-          tabBarIcon: () => (
+          tabBarIcon: ({ focused }) => (
             <LinearGradient
               colors={[theme.hero[0], theme.hero[2]]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={{ width: 48, height: 48, borderRadius: 24, marginTop: -14, alignItems: "center", justifyContent: "center" }}
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 24,
+                marginTop: -14,
+                alignItems: "center",
+                justifyContent: "center",
+                // ativa: anel branco em volta do botão
+                borderWidth: focused ? 3 : 0,
+                borderColor: "#fff",
+              }}
             >
               <Sparkles size={22} color="#fff" />
             </LinearGradient>
@@ -56,11 +104,19 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="graficos"
-        options={{ title: "Gráficos", tabBarIcon: ({ color }) => <ChartPie size={22} color={color} /> }}
+        options={{ title: "Gráficos", tabBarIcon: ({ color, focused }) => (
+            <Aba focused={focused}>
+              <ChartPie size={22} color={color} strokeWidth={focused ? 2.6 : 1.8} />
+            </Aba>
+          ) }}
       />
       <Tabs.Screen
         name="reserva"
-        options={{ title: "Reserva", tabBarIcon: ({ color }) => <IconeGato size={23} color={String(color)} /> }}
+        options={{ title: "Reserva", tabBarIcon: ({ color, focused }) => (
+            <Aba focused={focused}>
+              <IconeGato size={23} color={String(color)} strokeWidth={focused ? 2.6 : 1.8} />
+            </Aba>
+          ) }}
       />
     </Tabs>
   );
