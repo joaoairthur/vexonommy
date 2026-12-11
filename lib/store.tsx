@@ -88,6 +88,8 @@ interface Store {
   removeCard: (id: string) => Promise<void>;
   addBill: (b: Omit<Bill, "id">) => Promise<void>;
   removeBill: (id: string) => Promise<void>;
+  /** muda a divisão (% de "eu") de uma conta fixa */
+  setBillSplit: (id: string, split: number) => Promise<void>;
   addAporte: (amount: number, who: Who) => Promise<void>;
   /** atualiza o saldo guardado por uma pessoa para o valor informado (lança um ajuste com a diferença) */
   ajustarReserva: (who: Who, novoSaldo: number, nota?: string) => Promise<void>;
@@ -214,6 +216,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         category: b.category as Category,
         amount: Number(b.amount),
         dueDay: b.due_day,
+        split: b.split_eu == null ? 50 : Number(b.split_eu),
         payer: b.payer as Who,
       })),
     );
@@ -287,10 +290,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const contasPendentes = bills.filter((b) => !b.paid).reduce((s, b) => s + b.amount, 0);
     const total = totalCartoes + totalContas;
 
-    // acerto: quanto cada um pagou menos quanto cabe a cada um (compras pela divisão escolhida, contas meio a meio)
+    // acerto: quanto cada um pagou menos quanto cabe a cada um (compras e contas fixas, cada uma pela divisão escolhida)
     let devidoEu = 0;
     for (const t of items) devidoEu += (t.amount * (t.split ?? 50)) / 100;
-    for (const b of bills) devidoEu += b.amount / 2;
+    for (const b of bills) devidoEu += (b.amount * (b.split ?? 50)) / 100;
     const diff = porPessoa.eu - devidoEu;
     const acerto =
       Math.abs(diff) < 0.005
@@ -463,8 +466,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           amount: b.amount,
           due_day: b.dueDay,
           payer: b.payer,
+          split_eu: b.split ?? 50,
         });
         await reload();
+      },
+      setBillSplit: async (id, split) => {
+        setBillList((p) => p.map((b) => (b.id === id ? { ...b, split } : b)));
+        if (sb) await sb.from("bills").update({ split_eu: split }).eq("id", id);
       },
       removeBill: async (id) => {
         setBillList((p) => p.filter((b) => b.id !== id));

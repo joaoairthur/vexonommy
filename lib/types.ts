@@ -102,6 +102,8 @@ export interface Bill {
   /** dia do vencimento */
   dueDay: number;
   payer: Who;
+  /** % da conta que cabe a "eu" (o resto é da outra pessoa). Padrão 50. */
+  split?: number;
 }
 
 export interface BillView extends Bill {

@@ -75,6 +75,7 @@ export function BillRow({ b }: { b: BillView }) {
         </Txt>
         <Txt tone="muted" className="mt-0.5 text-xs" numberOfLines={1}>
           vence dia {b.dueDay} · paga {nomes[b.payer]}
+          {(b.split ?? 50) !== 50 ? ` · ${textoDivisao(b.split ?? 50, nomes)}` : ""}
         </Txt>
       </View>
       <View className="items-end">

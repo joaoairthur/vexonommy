@@ -7,6 +7,7 @@ import { Pressable, View } from "react-native";
 import { CartaoTile, SeloCartao, bancoDoCartao } from "../components/Cartao";
 import { CategoryIcon } from "../components/CategoryIcon";
 import { EditorMeta } from "../components/EditorMeta";
+import { Divisao, textoDivisao } from "../components/Divisao";
 import { InstalarApp } from "../components/InstalarApp";
 import { ConviteCard } from "../components/ConviteCard";
 import { Button, Field } from "../components/form";
@@ -17,7 +18,7 @@ import { BANCOS, bancoPorId } from "../lib/bancos";
 import { brl, parseValor } from "../lib/format";
 import { useStore } from "../lib/store";
 import { themes, ThemeName, useTheme } from "../lib/theme";
-import { CATEGORIES, type Card as Cartao, type Category, type Who } from "../lib/types";
+import { CATEGORIES, type BillView, type Card as Cartao, type Category, type Who } from "../lib/types";
 
 function SeletorPessoa({ value, onChange }: { value: Who; onChange: (w: Who) => void }) {
   const { nomes } = useStore();
@@ -148,6 +149,51 @@ function EditorCartao({ card, onDone }: { card?: Cartao; onDone: () => void }) {
   );
 }
 
+/** Conta fixa na lista: toque para mudar a divisão entre os dois. */
+function ContaFixaLinha({ b }: { b: BillView }) {
+  const s = useStore();
+  const { theme } = useTheme();
+  const [aberto, setAberto] = useState(false);
+  const split = b.split ?? 50;
+  return (
+    <View className="mb-2 rounded-card bg-surface p-3">
+      <View className="flex-row items-center">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${b.nome}, ${textoDivisao(split, s.nomes)}. ${aberto ? "Fechar divisão" : "Mudar divisão"}`}
+          accessibilityState={{ expanded: aberto }}
+          onPress={() => setAberto((x) => !x)}
+          className="flex-1 flex-row items-center"
+        >
+          <CategoryIcon category={b.category} size={40} />
+          <View className="ml-3 flex-1">
+            <Txt w="semibold">{b.nome}</Txt>
+            <Txt tone="muted" className="text-xs">
+              {brl(b.amount)} · dia {b.dueDay} · {s.nomes[b.payer]}
+            </Txt>
+            <Txt tone="primary" className="mt-0.5 text-[11px]">
+              {textoDivisao(split, s.nomes)} · {aberto ? "fechar" : "toque para mudar"}
+            </Txt>
+          </View>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => s.removeBill(b.id)}
+          accessibilityLabel={`Remover ${b.nome}`}
+          className="p-2"
+        >
+          <Trash2 size={18} color={theme.muted} />
+        </Pressable>
+      </View>
+      {aberto ? (
+        <View className="mt-3">
+          <Divisao sobreCartao valor={split} total={b.amount} onChange={(v) => s.setBillSplit(b.id, v)} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function NovaConta({ onDone }: { onDone: () => void }) {
   const { addBill, me } = useStore();
   const [nome, setNome] = useState("");
@@ -155,6 +201,7 @@ function NovaConta({ onDone }: { onDone: () => void }) {
   const [dia, setDia] = useState("");
   const [cat, setCat] = useState<Category>("Moradia");
   const [quem, setQuem] = useState<Who>(me);
+  const [divisao, setDivisao] = useState(50);
   const v = parseValor(valor);
   const d = Number(dia);
   const ok = nome.trim() && v > 0 && d >= 1 && d <= 31;
@@ -181,11 +228,17 @@ function NovaConta({ onDone }: { onDone: () => void }) {
         Quem paga
       </Txt>
       <SeletorPessoa value={quem} onChange={setQuem} />
+      <Txt w="medium" tone="muted" className="mb-1.5 mt-1 text-xs">
+        Quanto é de cada um
+      </Txt>
+      <View className="mb-4">
+        <Divisao sobreCartao valor={divisao} total={v > 0 ? v : 0} onChange={setDivisao} />
+      </View>
       <Button
         label="Salvar conta fixa"
         disabled={!ok}
         onPress={async () => {
-          await addBill({ nome: nome.trim(), amount: v, dueDay: d, category: cat, payer: quem });
+          await addBill({ nome: nome.trim(), amount: v, dueDay: d, category: cat, payer: quem, split: divisao });
           onDone();
         }}
       />
@@ -282,19 +335,7 @@ export default function Ajustes() {
       />
       {form === "conta" ? <NovaConta onDone={() => setForm(null)} /> : null}
       {s.bills.map((b) => (
-        <View key={b.id} className="mb-2 flex-row items-center rounded-card bg-surface p-3">
-          <CategoryIcon category={b.category} size={40} />
-          <View className="ml-3 flex-1">
-            <Txt w="semibold">{b.nome}</Txt>
-            <Txt tone="muted" className="text-xs">
-              {brl(b.amount)} · dia {b.dueDay} · {s.nomes[b.payer]}
-            </Txt>
-          </View>
-          <Pressable
-        accessibilityRole="button" onPress={() => s.removeBill(b.id)} accessibilityLabel={`Remover ${b.nome}`} className="p-2">
-            <Trash2 size={18} color={theme.muted} />
-          </Pressable>
-        </View>
+        <ContaFixaLinha key={b.id} b={b} />
       ))}
       {s.bills.length === 0 && form !== "conta" ? (
         <Pressable

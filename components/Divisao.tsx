@@ -14,7 +14,20 @@ export function textoDivisao(split: number, nomes: { eu: string; esposa: string 
 }
 
 /** Escolhe quanto da compra cabe a cada pessoa. `valor` é a % de "eu". */
-export function Divisao({ valor, total, onChange }: { valor: number; total: number; onChange: (v: number) => void }) {
+export function Divisao({
+  valor,
+  total,
+  onChange,
+  sobreCartao = false,
+}: {
+  valor: number;
+  total: number;
+  onChange: (v: number) => void;
+  /** dentro de um cartão (fundo "surface"): usa um tom mais escuro para os botões aparecerem */
+  sobreCartao?: boolean;
+}) {
+  const fundo = sobreCartao ? "bg-surface-2" : "bg-surface";
+  const fundoBotao = sobreCartao ? "bg-surface" : "bg-surface-2";
   const { nomes } = useStore();
   const { theme } = useTheme();
   const atalhos: [number, string][] = [
@@ -36,7 +49,7 @@ export function Divisao({ valor, total, onChange }: { valor: number; total: numb
             accessibilityRole="button"
             accessibilityState={{ selected: valor === v }}
             accessibilityLabel={valor === v ? `${rotulo}, selecionado` : rotulo}
-            className={`rounded-full px-3 py-1.5 ${valor === v ? "bg-primary" : "bg-surface"}`}
+            className={`rounded-full px-3 py-1.5 ${valor === v ? "bg-primary" : fundo}`}
           >
             <Txt w="semibold" tone={valor === v ? "onPrimary" : "muted"} className="text-xs">
               {rotulo}
@@ -45,12 +58,12 @@ export function Divisao({ valor, total, onChange }: { valor: number; total: numb
         ))}
       </View>
 
-      <View className="mt-3 flex-row items-center rounded-2xl bg-surface p-2">
+      <View className={`mt-3 flex-row items-center rounded-2xl p-2 ${fundo}`}>
         <Pressable
         accessibilityRole="button"
           onPress={() => mudar(valor - 5)}
           accessibilityLabel={`Menos para ${nomes.eu}`}
-          className="h-9 w-9 items-center justify-center rounded-full bg-surface-2"
+          className={`h-9 w-9 items-center justify-center rounded-full ${fundoBotao}`}
         >
           <Minus size={16} color={theme.ink} />
         </Pressable>
@@ -73,7 +86,7 @@ export function Divisao({ valor, total, onChange }: { valor: number; total: numb
         accessibilityRole="button"
           onPress={() => mudar(valor + 5)}
           accessibilityLabel={`Mais para ${nomes.eu}`}
-          className="h-9 w-9 items-center justify-center rounded-full bg-surface-2"
+          className={`h-9 w-9 items-center justify-center rounded-full ${fundoBotao}`}
         >
           <Plus size={16} color={theme.ink} />
         </Pressable>

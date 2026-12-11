@@ -178,3 +178,7 @@ alter table public.reserve_contributions add column if not exists note text;
 -- ---------- Prazo da meta da reserva ----------
 alter table public.couples add column if not exists reserve_goal_month text
   check (reserve_goal_month is null or reserve_goal_month ~ '^\d{4}-(0[1-9]|1[0-2])$');
+
+-- ---------- Divisão das contas fixas ----------
+alter table public.bills add column if not exists split_eu numeric(5,2) not null default 50
+  check (split_eu >= 0 and split_eu <= 100);
