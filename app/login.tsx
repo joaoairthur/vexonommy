@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../components/form";
 import { SeusArquivos } from "../components/SeusArquivos";
 import { Txt } from "../components/ui";
+import { LoginEmail } from "../components/LoginEmail";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/theme";
 
@@ -82,7 +83,10 @@ export default function Login() {
         </View>
 
         {mode === "supabase" ? (
-          <Button label="Continuar com Google" variant="light" onPress={google} loading={entrando} icon={<GoogleG />} />
+          <>
+            <Button label="Continuar com Google" variant="light" onPress={google} loading={entrando} icon={<GoogleG />} />
+            <LoginEmail />
+          </>
         ) : null}
 
         {demo ? (

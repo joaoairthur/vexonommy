@@ -25,13 +25,7 @@ const head = `
 `;
 
 const sw = `
-    <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("/sw.js").catch(function () {});
-        });
-      }
-    </script>
+    <script src="/registrar-sw.js" defer></script>
 `;
 
 // Conteúdo para quem abre sem JavaScript (como o robô de verificação do Google):

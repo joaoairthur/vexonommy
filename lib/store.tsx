@@ -309,7 +309,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       porPessoa: aportesPessoa,
     };
 
-    const sb = supabase;
+    const sb = demo ? null : supabase;
 
     return {
       ready,
@@ -348,11 +348,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       joinCouple: async (code) => {
         if (!sb || !user) return "Login necessário";
-        const { error } = await sb.rpc("join_couple", {
+        const { data, error } = await sb.rpc("join_couple", {
           p_code: code.trim().toUpperCase(),
           p_display_name: user.nome,
         });
         if (error) return error.message;
+        if (!data) return "Código de convite não encontrado";
         await reload();
         return null;
       },

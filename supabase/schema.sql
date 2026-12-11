@@ -168,3 +168,9 @@ alter table public.reserve_contributions add constraint reserve_contributions_am
 alter table public.reserve_contributions add column if not exists kind text not null default 'aporte'
   check (kind in ('aporte', 'ajuste'));
 alter table public.reserve_contributions add column if not exists note text;
+
+-- ---------- Segurança (dez/2026) ----------
+-- join_attempts + limite de 10 tentativas de convite por hora (join_couple devolve null p/ código errado),
+-- nomes limitados a 60 caracteres, limites de tamanho em textos/valores,
+-- bucket antigo "attachments" privado e sem regras abertas. Ver migrations hardening_security
+-- e join_couple_count_failed_attempts no Supabase.

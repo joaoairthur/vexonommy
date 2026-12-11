@@ -23,6 +23,13 @@ interface AuthCtx {
   /** no modo demo: quem está usando */
   demoWho: Who;
   signInWithGoogle: () => Promise<void>;
+  /** login com e-mail e senha; devolve uma mensagem para mostrar (ou null se entrou) */
+  entrarComEmail: (email: string, senha: string) => Promise<string | null>;
+  criarContaComEmail: (nome: string, email: string, senha: string) => Promise<string | null>;
+  esqueciSenha: (email: string) => Promise<string | null>;
+  trocarSenha: (senha: string) => Promise<string | null>;
+  /** true quando a pessoa abriu o link de "esqueci a senha" */
+  recuperando: boolean;
   signInDemo: (who: Who) => void;
   signOut: () => Promise<void>;
   error: string | null;
@@ -56,6 +63,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [demoWho, setDemoWho] = useState<Who>("eu");
   const [error, setError] = useState<string | null>(null);
+  const [recuperando, setRecuperando] = useState(false);
+
+  const voltarPara = () =>
+    Platform.OS === "web" ? window.location.origin + "/login" : makeRedirectUri({ scheme: "vexonommy", path: "login" });
+
+  /** mensagens de erro sem revelar se um e-mail tem conta (evita descobrir contas alheias) */
+  function traduzir(e: { message?: string; code?: string } | null): string | null {
+    if (!e) return null;
+    const c = e.code ?? "";
+    const m = (e.message ?? "").toLowerCase();
+    if (c === "invalid_credentials" || m.includes("invalid login")) return "E-mail ou senha incorretos.";
+    if (c === "email_not_confirmed") return "Confirme seu e-mail pelo link que enviamos antes de entrar.";
+    if (c === "weak_password" || m.includes("password"))
+      return "Senha fraca ou já vazada na internet. Use 8+ caracteres com letras e números, e que você não use em outro lugar.";
+    if (c === "over_request_rate_limit" || c === "over_email_send_rate_limit" || m.includes("rate"))
+      return "Muitas tentativas. Espere alguns minutos e tente de novo.";
+    return "Não deu certo agora. Tente de novo.";
+  }
+
+  const senhaValida = (s: string) => s.length >= 8 && /[a-zA-Z]/.test(s) && /\d/.test(s);
+
+  async function entrarComEmail(email: string, senha: string) {
+    if (!supabase) return "Login indisponível.";
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: senha });
+    return traduzir(error);
+  }
+
+  async function criarContaComEmail(nome: string, email: string, senha: string) {
+    if (!supabase) return "Login indisponível.";
+    if (!senhaValida(senha)) return "A senha precisa ter 8+ caracteres, com letras e números.";
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password: senha,
+      options: { data: { full_name: nome.trim().slice(0, 60) }, emailRedirectTo: voltarPara() },
+    });
+    if (error) return traduzir(error);
+    // mesma resposta exista ou não a conta, para não revelar quem usa o app
+    if (!data.session) return "CONFIRME";
+    return null;
+  }
+
+  async function esqueciSenha(email: string) {
+    if (!supabase) return "Login indisponível.";
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: voltarPara() });
+    return error && !(error.code ?? "").includes("rate") ? null : traduzir(error);
+  }
+
+  async function trocarSenha(senha: string) {
+    if (!supabase) return "Login indisponível.";
+    if (!senhaValida(senha)) return "A senha precisa ter 8+ caracteres, com letras e números.";
+    const { error } = await supabase.auth.updateUser({ password: senha });
+    if (!error) setRecuperando(false);
+    return traduzir(error);
+  }
 
   useEffect(() => {
     if (!supabase) return;
@@ -64,8 +125,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(toUser(data.session));
       setStatus(data.session ? "signedIn" : "signedOut");
     });
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
+    const { data } = supabase.auth.onAuthStateChange((evento, session) => {
       if (demoRef.current) return;
+      if (evento === "PASSWORD_RECOVERY") setRecuperando(true);
       setUser(toUser(session));
       setStatus(session ? "signedIn" : "signedOut");
     });
@@ -124,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ status, mode, user, demoWho, signInWithGoogle, signInDemo, signOut, error }}
+      value={{ status, mode, user, demoWho, signInWithGoogle, signInDemo, signOut, error, entrarComEmail, criarContaComEmail, esqueciSenha, trocarSenha, recuperando }}
     >
       {children}
     </Ctx.Provider>

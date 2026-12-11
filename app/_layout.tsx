@@ -7,6 +7,7 @@ import {
   useFonts,
 } from "@expo-google-fonts/inter";
 import { Stack, useRouter, useSegments } from "expo-router";
+import { NovaSenha } from "../components/LoginEmail";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { ActivityIndicator, Image, View } from "react-native";
@@ -21,7 +22,7 @@ import { ThemeProvider } from "../lib/theme";
 
 /** Leva para login, criação do casal ou app, conforme o estado. */
 function Portao() {
-  const { status } = useAuth();
+  const { status, recuperando } = useAuth();
   const { ready, needsCouple } = useStore();
   const segments = useSegments();
   const router = useRouter();
@@ -45,6 +46,7 @@ function Portao() {
 
   const naoEncontrado = raiz === "+not-found" || raiz === "_sitemap";
   const carregando = !naoEncontrado && (status === "loading" || (status === "signedIn" && !ready));
+  if (recuperando) return <NovaSenha />;
   return (
     <>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}>
