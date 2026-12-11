@@ -256,10 +256,10 @@ export default function Gastos() {
             </View>
           </Card>
           <Txt tone="muted" className="mb-2 text-xs">
-            Toque numa conta para marcar como paga. Cadastre novas em Ajustes.
+            Toque na conta para marcar como paga, ou no lápis para mudar valor, dia e quanto é de cada um. Novas contas entram pela aba Adicionar.
           </Txt>
           {contas.map((b) => (
-            <BillRow key={b.id} b={b} />
+            <BillRow key={b.id} b={b} editavel />
           ))}
         </>
       )}

@@ -127,7 +127,7 @@ export default function Inicio() {
             onAction={() => router.navigate("/gastos")}
           />
           {(pendentes.length ? pendentes : s.bills).slice(0, 3).map((b) => (
-            <BillRow key={b.id} b={b} />
+            <BillRow key={b.id} b={b} editavel />
           ))}
         </>
       ) : null}

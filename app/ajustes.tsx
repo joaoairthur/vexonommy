@@ -8,6 +8,7 @@ import { CartaoTile, SeloCartao, bancoDoCartao } from "../components/Cartao";
 import { CategoryIcon } from "../components/CategoryIcon";
 import { EditorMeta } from "../components/EditorMeta";
 import { Divisao, textoDivisao } from "../components/Divisao";
+import { EditarContaFixa } from "../components/EditarContaFixa";
 import { InstalarApp } from "../components/InstalarApp";
 import { ConviteCard } from "../components/ConviteCard";
 import { Button, Field } from "../components/form";
@@ -160,7 +161,7 @@ function ContaFixaLinha({ b }: { b: BillView }) {
       <View className="flex-row items-center">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${b.nome}, ${textoDivisao(split, s.nomes)}. ${aberto ? "Fechar divisão" : "Mudar divisão"}`}
+          accessibilityLabel={`${b.nome}, ${textoDivisao(split, s.nomes)}. ${aberto ? "Fechar edição" : "Editar valor, dia e divisão"}`}
           accessibilityState={{ expanded: aberto }}
           onPress={() => setAberto((x) => !x)}
           className="flex-1 flex-row items-center"
@@ -172,7 +173,7 @@ function ContaFixaLinha({ b }: { b: BillView }) {
               {brl(b.amount)} · dia {b.dueDay} · {s.nomes[b.payer]}
             </Txt>
             <Txt tone="primary" className="mt-0.5 text-[11px]">
-              {textoDivisao(split, s.nomes)} · {aberto ? "fechar" : "toque para mudar"}
+              {textoDivisao(split, s.nomes)} · {aberto ? "fechar" : "toque para editar"}
             </Txt>
           </View>
         </Pressable>
@@ -187,7 +188,7 @@ function ContaFixaLinha({ b }: { b: BillView }) {
       </View>
       {aberto ? (
         <View className="mt-3">
-          <Divisao sobreCartao valor={split} total={b.amount} onChange={(v) => s.setBillSplit(b.id, v)} />
+          <EditarContaFixa b={b} />
         </View>
       ) : null}
     </View>

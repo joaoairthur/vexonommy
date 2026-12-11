@@ -47,7 +47,7 @@ function versaoClara(t: Theme, primario: string, primarioTexto: string, eu: stri
       "--muted": "92 88 110",
       "--primary": primario,
       "--primary-soft": primarioTexto,
-      "--income": "21 128 61",
+      "--income": "22 101 52",
       "--expense": "190 18 60",
       "--eu": eu,
       "--esposa": esposa,

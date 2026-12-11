@@ -90,6 +90,8 @@ interface Store {
   removeBill: (id: string) => Promise<void>;
   /** muda a divisão (% de "eu") de uma conta fixa */
   setBillSplit: (id: string, split: number) => Promise<void>;
+  /** edita uma conta fixa já lançada (valor, dia, quem paga, divisão, nome) */
+  updateBill: (id: string, m: Partial<Pick<Bill, "nome" | "amount" | "dueDay" | "payer" | "split" | "category">>) => Promise<void>;
   addAporte: (amount: number, who: Who) => Promise<void>;
   /** atualiza o saldo guardado por uma pessoa para o valor informado (lança um ajuste com a diferença) */
   ajustarReserva: (who: Who, novoSaldo: number, nota?: string) => Promise<void>;
@@ -473,6 +475,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setBillSplit: async (id, split) => {
         setBillList((p) => p.map((b) => (b.id === id ? { ...b, split } : b)));
         if (sb) await sb.from("bills").update({ split_eu: split }).eq("id", id);
+      },
+      updateBill: async (id, m) => {
+        setBillList((p) => p.map((b) => (b.id === id ? { ...b, ...m } : b)));
+        if (!sb) return;
+        const row: Record<string, unknown> = {};
+        if (m.nome !== undefined) row.name = m.nome;
+        if (m.amount !== undefined) row.amount = m.amount;
+        if (m.dueDay !== undefined) row.due_day = m.dueDay;
+        if (m.payer !== undefined) row.payer = m.payer;
+        if (m.split !== undefined) row.split_eu = m.split;
+        if (m.category !== undefined) row.category = m.category;
+        await sb.from("bills").update(row).eq("id", id);
       },
       removeBill: async (id) => {
         setBillList((p) => p.filter((b) => b.id !== id));
