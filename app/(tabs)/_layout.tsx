@@ -1,8 +1,9 @@
 import { Tabs } from "expo-router";
-import { ChartPie, House, PiggyBank, Receipt, Sparkles } from "lucide-react-native";
+import { ChartPie, House, Receipt, Sparkles } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { IconeGato } from "../../components/IconeGato";
 import { useTheme } from "../../lib/theme";
 
 export default function TabsLayout() {
@@ -59,7 +60,7 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="reserva"
-        options={{ title: "Reserva", tabBarIcon: ({ color }) => <PiggyBank size={22} color={color} /> }}
+        options={{ title: "Reserva", tabBarIcon: ({ color }) => <IconeGato size={23} color={String(color)} /> }}
       />
     </Tabs>
   );
