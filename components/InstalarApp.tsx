@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Download, Share, SquarePlus, X } from "lucide-react-native";
+import { CircleCheck, Download, Share, SquarePlus, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useTheme } from "../lib/theme";
@@ -69,6 +69,22 @@ export function InstalarApp({ dispensavel = false }: { dispensavel?: boolean }) 
     };
   }, [dispensavel]);
 
+  // em Ajustes: confirma que já está instalado em vez de deixar a seção vazia
+  if (instalado && !dispensavel && Platform.OS === "web") {
+    return (
+      <Card className="mb-4">
+        <View className="flex-row items-center">
+          <CircleCheck size={20} color={theme.soft} />
+          <View className="ml-3 flex-1">
+            <Txt w="semibold">Instalado neste aparelho</Txt>
+            <Txt tone="muted" className="mt-0.5 text-xs">
+              Você está usando o vexonommy pela tela inicial. Para instalar em outro celular, abra o site nele.
+            </Txt>
+          </View>
+        </View>
+      </Card>
+    );
+  }
   if (instalado || fechado) return null;
   const iphone = ehIphone();
   // navegador de computador sem suporte a instalação: não mostra nada no Início
