@@ -18,7 +18,7 @@ import { capturarConviteDaUrl } from "../lib/convite";
 // guarda o código do link de convite antes do login com o Google
 capturarConviteDaUrl();
 import { StoreProvider, useStore } from "../lib/store";
-import { ThemeProvider } from "../lib/theme";
+import { ThemeProvider, useTheme } from "../lib/theme";
 
 /** Leva para login, criação do casal ou app, conforme o estado. */
 function Portao() {
@@ -67,6 +67,11 @@ function Portao() {
   );
 }
 
+function BarraStatus() {
+  const { claro } = useTheme();
+  return <StatusBar style={claro ? "dark" : "light"} />;
+}
+
 export default function RootLayout() {
   const [loaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   if (!loaded) return null;
@@ -76,7 +81,7 @@ export default function RootLayout() {
       <ThemeProvider>
         <AuthProvider>
           <StoreProvider>
-            <StatusBar style="light" />
+            <BarraStatus />
             <Portao />
           </StoreProvider>
         </AuthProvider>

@@ -1,11 +1,12 @@
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
-import { ImageUp, LogOut, Plus, Trash2, X } from "lucide-react-native";
+import { ImageUp, LogOut, Plus, Trash2, X, Moon, Smartphone, Sun } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { CartaoTile, SeloCartao, bancoDoCartao } from "../components/Cartao";
 import { CategoryIcon } from "../components/CategoryIcon";
+import { InstalarApp } from "../components/InstalarApp";
 import { ConviteCard } from "../components/ConviteCard";
 import { Button, Field } from "../components/form";
 import { Screen } from "../components/Screen";
@@ -45,6 +46,7 @@ async function escolherLogo(): Promise<string | null> {
 /** Cadastro e edição de cartão: banco, final, dono e imagem opcional. */
 function EditorCartao({ card, onDone }: { card?: Cartao; onDone: () => void }) {
   const { addCard, updateCard, me } = useStore();
+  const { theme } = useTheme();
   const [banco, setBanco] = useState<string>(card ? bancoDoCartao(card).id : "nubank");
   const [nome, setNome] = useState(card?.nome ?? "");
   const [final, setFinal] = useState(card?.final ?? "");
@@ -110,7 +112,7 @@ function EditorCartao({ card, onDone }: { card?: Cartao; onDone: () => void }) {
           }}
           className="flex-row items-center rounded-full bg-surface-2 px-4 py-2.5"
         >
-          <ImageUp size={16} color="#fff" />
+          <ImageUp size={16} color={theme.ink} />
           <Txt w="medium" className="ml-2 text-sm">
             {logo ? "Trocar imagem" : "Enviar imagem"}
           </Txt>
@@ -188,7 +190,7 @@ function NovaConta({ onDone }: { onDone: () => void }) {
 
 export default function Ajustes() {
   const router = useRouter();
-  const { name, setName } = useTheme();
+  const { name, setName, modo, setModo } = useTheme();
   const { user, signOut, mode } = useAuth();
   const s = useStore();
   const [form, setForm] = useState<"cartao" | "conta" | null>(null);
@@ -307,15 +309,56 @@ export default function Ajustes() {
         </Txt>
       </Card>
 
+      <SectionHeader title="App no celular" />
+      <InstalarApp />
+
       <SectionHeader title="Aparência" />
-      <View className="flex-row gap-2">
-        {(Object.keys(themes) as ThemeName[]).map((n) => (
-          <Chip key={n} label={themes[n].label} active={name === n} onPress={() => setName(n)} />
-        ))}
-      </View>
+      <Card>
+        <Txt w="semibold">Modo</Txt>
+        <Txt tone="muted" className="mt-1 text-xs">
+          "Do aparelho" segue o modo claro ou escuro do seu celular.
+        </Txt>
+        <View
+          className="mt-3 flex-row rounded-full bg-surface-2 p-1"
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Modo claro ou escuro"
+        >
+          {(
+            [
+              ["sistema", "Do aparelho", Smartphone],
+              ["claro", "Claro", Sun],
+              ["escuro", "Escuro", Moon],
+            ] as const
+          ).map(([m, rotulo, Icone]) => {
+            const ativo = modo === m;
+            return (
+              <Pressable
+                key={m}
+                onPress={() => setModo(m)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: ativo, checked: ativo }}
+                className={`flex-1 flex-row items-center justify-center rounded-full py-2.5 ${ativo ? "bg-primary" : ""}`}
+              >
+                <Icone size={15} color={ativo ? "#fff" : theme.ink} strokeWidth={ativo ? 2.5 : 1.8} />
+                <Txt w={ativo ? "bold" : "medium"} tone={ativo ? "onPrimary" : "ink"} className="ml-1.5 text-xs">
+                  {rotulo}
+                </Txt>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Txt w="semibold" className="mt-4">
+          Cores
+        </Txt>
+        <View className="mt-2 flex-row gap-2">
+          {(Object.keys(themes) as ThemeName[]).map((n) => (
+            <Chip key={n} label={themes[n].label} active={name === n} onPress={() => setName(n)} />
+          ))}
+        </View>
+      </Card>
 
       <View className="mt-8">
-        <Button label="Sair da conta" variant="ghost" icon={<LogOut size={18} color="#fff" />} onPress={signOut} />
+        <Button label="Sair da conta" variant="ghost" icon={<LogOut size={18} color={theme.ink} />} onPress={signOut} />
       </View>
     </Screen>
   );

@@ -17,7 +17,7 @@ const tones = {
   income: "text-income",
   expense: "text-expense",
   onPrimary: "text-white",
-  dark: "text-bg",
+  dark: "text-neutral-900",
 } as const;
 
 interface TxtProps extends TextProps {

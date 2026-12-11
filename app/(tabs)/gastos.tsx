@@ -1,3 +1,4 @@
+import { useTheme } from "../../lib/theme";
 import { useRouter } from "expo-router";
 import { Trash2 } from "lucide-react-native";
 import { useState } from "react";
@@ -20,6 +21,7 @@ const SEM = "__sem__";
 /** Ações de um lançamento aberto: trocar cartão, finalidade ou excluir. */
 function AcoesLancamento({ t, onFim }: { t: Transaction; onFim: () => void }) {
   const s = useStore();
+  const { theme } = useTheme();
   const [confirmar, setConfirmar] = useState(false);
   return (
     <View>
@@ -65,8 +67,8 @@ function AcoesLancamento({ t, onFim }: { t: Transaction; onFim: () => void }) {
         onPress={() => (confirmar ? (s.deleteTransactions([t.id]), onFim()) : setConfirmar(true))}
         className={`mt-3 flex-row items-center justify-center rounded-full py-2.5 ${confirmar ? "bg-expense" : "bg-surface"}`}
       >
-        <Trash2 size={16} color="#fff" />
-        <Txt w="semibold" tone="onPrimary" className="ml-2 text-sm">
+        <Trash2 size={16} color={confirmar ? "#fff" : theme.ink} />
+        <Txt w="semibold" tone={confirmar ? "onPrimary" : "ink"} className="ml-2 text-sm">
           {confirmar ? "Toque de novo para excluir" : "Excluir lançamento"}
         </Txt>
       </Pressable>

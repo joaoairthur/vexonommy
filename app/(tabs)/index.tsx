@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { ScanLine, Settings } from "lucide-react-native";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { CartaoTile, SemCartaoTile } from "../../components/Cartao";
+import { InstalarApp } from "../../components/InstalarApp";
 import { ConviteCard } from "../../components/ConviteCard";
 import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { Screen } from "../../components/Screen";
@@ -51,6 +52,7 @@ export default function Inicio() {
         </View>
       </View>
 
+      <InstalarApp dispensavel />
       {!s.parceiroAtivo ? (
         <View className="mb-4">
           <ConviteCard destaque />

@@ -44,7 +44,8 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: theme.surface,
           borderTopWidth: 0,
-          height: 70 + baixo,
+          // iPhone: a área segura já dá o respiro de baixo, então a barra fica mais baixa
+          height: (Platform.OS === "android" ? 70 : 62) + baixo,
           paddingTop: 6,
           paddingBottom: baixo,
           overflow: "visible",

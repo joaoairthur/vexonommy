@@ -1,9 +1,12 @@
-import { createContext, ReactNode, useContext, useState } from "react";
-import { View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { Platform, useColorScheme, View } from "react-native";
 import { vars } from "nativewind";
 import type { Who } from "./types";
 
 export type ThemeName = "neon" | "violeta";
+/** claro, escuro ou seguir o aparelho */
+export type Modo = "sistema" | "claro" | "escuro";
 
 type Vars = Record<`--${string}`, string>;
 
@@ -22,6 +25,36 @@ export interface Theme {
   surface: string;
   soft: string;
   pessoa: Record<Who, string>;
+  /** true no modo claro */
+  claro?: boolean;
+}
+
+/** Versão clara de uma paleta: fundos claros, texto escuro, cores mais fortes para manter contraste ≥ 4,5:1. */
+function versaoClara(t: Theme, primarioTexto: string, eu: string, esposa: string): Theme {
+  return {
+    ...t,
+    claro: true,
+    vars: {
+      ...t.vars,
+      "--bg": "246 245 250",
+      "--surface": "255 255 255",
+      "--surface-2": "236 234 243",
+      "--line": "221 218 231",
+      "--ink": "22 20 31",
+      "--muted": "92 88 110",
+      "--primary-soft": primarioTexto,
+      "--income": "21 128 61",
+      "--expense": "190 18 60",
+      "--eu": eu,
+      "--esposa": esposa,
+    },
+    ink: "#16141F",
+    muted: "#5C586E",
+    bg: "#F6F5FA",
+    surface: "#FFFFFF",
+    soft: `rgb(${primarioTexto.split(" ").join(",")})`,
+    pessoa: { eu: `rgb(${eu.split(" ").join(",")})`, esposa: `rgb(${esposa.split(" ").join(",")})` },
+  };
 }
 
 export const themes: Record<ThemeName, Theme> = {
@@ -37,6 +70,8 @@ export const themes: Record<ThemeName, Theme> = {
       "--primary-deep": "88 28 135",
       "--ink": "255 255 255",
       "--muted": "152 148 170",
+      "--income": "74 222 128",
+      "--expense": "251 113 133",
       "--eu": "181 123 255",
       "--esposa": "255 154 77",
     },
@@ -62,6 +97,8 @@ export const themes: Record<ThemeName, Theme> = {
       "--primary-deep": "76 29 149",
       "--ink": "255 255 255",
       "--muted": "148 148 166",
+      "--income": "74 222 128",
+      "--expense": "251 113 133",
       "--eu": "167 139 250",
       "--esposa": "244 114 182",
     },
@@ -77,19 +114,57 @@ export const themes: Record<ThemeName, Theme> = {
   },
 };
 
+const claros: Record<ThemeName, Theme> = {
+  neon: versaoClara(themes.neon, "126 34 206", "126 34 206", "194 65 12"),
+  violeta: versaoClara(themes.violeta, "91 33 182", "91 33 182", "190 24 93"),
+};
+
+const CHAVE = "vexonommy:tema";
+
 interface ThemeCtx {
   name: ThemeName;
   setName: (n: ThemeName) => void;
+  modo: Modo;
+  setModo: (m: Modo) => void;
+  /** se o tema em uso agora é o claro */
+  claro: boolean;
   theme: Theme;
 }
 
 const Ctx = createContext<ThemeCtx | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [name, setName] = useState<ThemeName>("neon");
-  const theme = themes[name];
+  const [name, setNameState] = useState<ThemeName>("neon");
+  const [modo, setModoState] = useState<Modo>("sistema");
+  const doAparelho = useColorScheme(); // "light" | "dark" | null
+  const claro = modo === "claro" || (modo === "sistema" && doAparelho === "light");
+  const theme = claro ? claros[name] : themes[name];
+
+  useEffect(() => {
+    AsyncStorage.getItem(CHAVE)
+      .then((v) => {
+        if (!v) return;
+        const p = JSON.parse(v);
+        if (p.name in themes) setNameState(p.name);
+        if (["sistema", "claro", "escuro"].includes(p.modo)) setModoState(p.modo);
+      })
+      .catch(() => {});
+  }, []);
+
+  const salvar = (n: ThemeName, m: Modo) => AsyncStorage.setItem(CHAVE, JSON.stringify({ name: n, modo: m })).catch(() => {});
+  const setName = (n: ThemeName) => (setNameState(n), salvar(n, modo));
+  const setModo = (m: Modo) => (setModoState(m), salvar(name, m));
+
+  // web: fundo da página, barra do navegador e controles nativos acompanham o tema
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    document.documentElement.style.colorScheme = claro ? "light" : "dark";
+    document.body.style.backgroundColor = theme.bg;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.bg);
+  }, [claro, theme.bg]);
+
   return (
-    <Ctx.Provider value={{ name, setName, theme }}>
+    <Ctx.Provider value={{ name, setName, modo, setModo, claro, theme }}>
       <View className="flex-1 bg-bg" style={vars(theme.vars)}>
         {children}
       </View>

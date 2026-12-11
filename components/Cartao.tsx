@@ -1,3 +1,4 @@
+import { useTheme } from "../lib/theme";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image, Pressable, View } from "react-native";
 import { bancoDoNome, bancoPorId, BANCOS, type Banco } from "../lib/bancos";
@@ -78,6 +79,7 @@ export function CartaoTile({
   largura?: number;
 }) {
   const { nomes } = useStore();
+  const { theme } = useTheme();
   const b = bancoDoCartao(card);
   return (
     <Pressable
@@ -89,7 +91,7 @@ export function CartaoTile({
         width: largura,
         borderRadius: 22,
         borderWidth: 2,
-        borderColor: ativo ? "#FFFFFF" : "transparent",
+        borderColor: ativo ? theme.ink : "transparent",
       }}
     >
       <LinearGradient
@@ -135,6 +137,7 @@ export function SemCartaoTile({
   onPress?: () => void;
   largura?: number;
 }) {
+  const { theme } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -146,7 +149,7 @@ export function SemCartaoTile({
         borderRadius: 22,
         borderWidth: 2,
         borderStyle: "dashed",
-        borderColor: ativo ? "#FFFFFF" : "#4A4560",
+        borderColor: ativo ? theme.ink : theme.muted,
         padding: 14,
       }}
     >

@@ -33,14 +33,15 @@ export function Button({
   disabled?: boolean;
   icon?: React.ReactNode;
 }) {
+  const { theme } = useTheme();
   const bg = disabled
     ? "bg-surface-2"
     : variant === "primary"
       ? "bg-primary"
       : variant === "light"
-        ? "bg-white"
+        ? "border border-line bg-white"
         : "bg-surface-2";
-  const tone = disabled ? "muted" : variant === "light" ? "dark" : "onPrimary";
+  const tone = disabled ? "muted" : variant === "light" ? "dark" : variant === "ghost" ? "ink" : "onPrimary";
   return (
     <Pressable
       onPress={onPress}
@@ -48,7 +49,7 @@ export function Button({
       accessibilityRole="button"
       className={`flex-row items-center justify-center rounded-full py-4 ${bg}`}
     >
-      {loading ? <ActivityIndicator color={variant === "light" ? "#000" : "#fff"} /> : icon}
+      {loading ? <ActivityIndicator color={variant === "light" ? "#000" : variant === "ghost" ? theme.ink : "#fff"} /> : icon}
       <Txt w="semibold" tone={tone} className={loading || icon ? "ml-2" : ""}>
         {label}
       </Txt>

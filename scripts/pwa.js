@@ -9,8 +9,8 @@ let html = fs.readFileSync(file, "utf8");
 const head = `
     <meta name="theme-color" content="#060608" />
     <meta name="description" content="O dinheiro de vocês, num só lugar." />
-    <link rel="manifest" href="/manifest.webmanifest?v=3" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="/manifest.webmanifest?v=4" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -21,6 +21,12 @@ const head = `
       #root { display:flex; height:100%; }
       /* Safari e Chrome no celular: altura real da tela, sem ficar atrás das barras do navegador */
       @supports (height: 100dvh) { html, body, #root { height:100dvh; } }
+      /* app instalado (iPhone): o 100dvh não conta a faixa da barrinha de gestos e sobra um espaço preto
+         embaixo. Fixamos o app na tela inteira, e a barra de abas usa a área segura para não ficar atrás dela. */
+      @media (display-mode: standalone) {
+        html, body { height:100vh; }
+        #root { position:fixed; top:0; left:0; right:0; bottom:0; height:auto; }
+      }
     </style>
 `;
 

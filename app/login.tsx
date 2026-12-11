@@ -30,7 +30,7 @@ const RECURSOS: [string, string][] = [
 
 function GoogleG() {
   return (
-    <View className="h-6 w-6 items-center justify-center rounded-full bg-bg">
+    <View className="h-6 w-6 items-center justify-center rounded-full bg-neutral-900">
       <Txt w="bold" tone="onPrimary" className="text-sm">
         G
       </Txt>
