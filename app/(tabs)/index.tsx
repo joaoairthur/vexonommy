@@ -25,7 +25,10 @@ export default function Inicio() {
   return (
     <Screen>
       <View className="mb-4 flex-row items-center">
-        <Image source={require("../../assets/mascot.png")} style={{ width: 44, height: 44 }} resizeMode="contain" accessibilityLabel="vexonommy" />
+        {/* fundo preto redondo: o traço neon do gatinho aparece bem no modo claro e no escuro */}
+        <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-full" style={{ backgroundColor: "#0B0A10" }}>
+          <Image source={require("../../assets/mascot.png")} style={{ width: 36, height: 36 }} resizeMode="contain" accessibilityLabel="vexonommy" />
+        </View>
         <Txt w="bold" className="ml-2 flex-1 text-xl">
           vexonommy
         </Txt>

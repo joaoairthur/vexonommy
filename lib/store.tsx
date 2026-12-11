@@ -21,6 +21,12 @@ export interface CardResumo {
 
 export interface Reserva {
   meta: number;
+  /** mês em que querem atingir a meta (AAAA-MM), ou null */
+  metaMes: string | null;
+  /** meses até o prazo, contando o atual (null sem prazo) */
+  mesesAtePrazo: number | null;
+  /** quanto guardar por mês para chegar no prazo (null sem prazo ou meta já atingida) */
+  porMes: number | null;
   saldo: number;
   progresso: number;
   /** quantos meses de gastos o saldo cobre */
@@ -86,6 +92,7 @@ interface Store {
   /** atualiza o saldo guardado por uma pessoa para o valor informado (lança um ajuste com a diferença) */
   ajustarReserva: (who: Who, novoSaldo: number, nota?: string) => Promise<void>;
   setMeta: (meta: number) => Promise<void>;
+  setMetaMes: (mes: string | null) => Promise<void>;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -111,6 +118,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [paid, setPaid] = useState<string[]>(demo ? DEMO_PAID : []);
   const [aportes, setAportes] = useState<Aporte[]>(demo ? DEMO_APORTES : []);
   const [meta, setMetaState] = useState(demo ? DEMO_RESERVA_META : 30000);
+  const [metaMes, setMetaMesState] = useState<string | null>(null);
 
   // entra ou sai do modo demonstração
   useEffect(() => {
@@ -161,7 +169,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setMe(meRow.role as Who);
 
     const [couple, members, cardsR, tx, billsR, pays, contrib] = await Promise.all([
-      supabase.from("couples").select("invite_code, reserve_goal").eq("id", cid).single(),
+      supabase.from("couples").select("invite_code, reserve_goal, reserve_goal_month").eq("id", cid).single(),
       supabase.from("members").select("role, display_name").eq("couple_id", cid),
       supabase.from("cards").select("*").eq("couple_id", cid).order("created_at"),
       supabase.from("transactions").select("*").eq("couple_id", cid),
@@ -172,6 +180,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     setInviteCode(couple.data?.invite_code ?? null);
     setMetaState(Number(couple.data?.reserve_goal ?? 30000));
+    setMetaMesState(couple.data?.reserve_goal_month ?? null);
     const n: Record<Who, string> = { eu: "Pessoa 1", esposa: "Pessoa 2" };
     for (const m of members.data ?? []) n[m.role as Who] = m.display_name;
     setNomes(n);
@@ -300,8 +309,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const saldo = aportes.reduce((s, a) => s + a.amount, 0);
     const aportesPessoa: Record<Who, number> = { eu: 0, esposa: 0 };
     for (const a of aportes) aportesPessoa[a.who] += a.amount;
+    // prazo: meses de hoje até o mês escolhido (inclusive). Ex.: dez/26 -> dez/27 = 13
+    const hojeMes = currentMonth();
+    const mesesAtePrazo = metaMes
+      ? Math.max(
+          0,
+          (Number(metaMes.slice(0, 4)) - Number(hojeMes.slice(0, 4))) * 12 +
+            (Number(metaMes.slice(5, 7)) - Number(hojeMes.slice(5, 7))) +
+            1,
+        )
+      : null;
+    const faltaMeta = Math.max(0, meta - saldo);
     const reserva: Reserva = {
       meta,
+      metaMes,
+      mesesAtePrazo,
+      porMes: mesesAtePrazo && faltaMeta > 0 ? faltaMeta / mesesAtePrazo : null,
       saldo,
       progresso: meta > 0 ? Math.min(1, saldo / meta) : 0,
       meses: total > 0 ? saldo / total : 0,
@@ -472,6 +495,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setMetaState(m);
         if (sb && coupleId) await sb.from("couples").update({ reserve_goal: m }).eq("id", coupleId);
       },
+      setMetaMes: async (mes) => {
+        setMetaMesState(mes);
+        if (sb && coupleId) await sb.from("couples").update({ reserve_goal_month: mes }).eq("id", coupleId);
+      },
     };
   }, [
     ready,
@@ -488,6 +515,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     paid,
     aportes,
     meta,
+    metaMes,
     user,
     reload,
   ]);

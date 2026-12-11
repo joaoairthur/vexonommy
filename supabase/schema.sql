@@ -174,3 +174,7 @@ alter table public.reserve_contributions add column if not exists note text;
 -- nomes limitados a 60 caracteres, limites de tamanho em textos/valores,
 -- bucket antigo "attachments" privado e sem regras abertas. Ver migrations hardening_security
 -- e join_couple_count_failed_attempts no Supabase.
+
+-- ---------- Prazo da meta da reserva ----------
+alter table public.couples add column if not exists reserve_goal_month text
+  check (reserve_goal_month is null or reserve_goal_month ~ '^\d{4}-(0[1-9]|1[0-2])$');

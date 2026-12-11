@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { CartaoTile, SeloCartao, bancoDoCartao } from "../components/Cartao";
 import { CategoryIcon } from "../components/CategoryIcon";
+import { EditorMeta } from "../components/EditorMeta";
 import { InstalarApp } from "../components/InstalarApp";
 import { ConviteCard } from "../components/ConviteCard";
 import { Button, Field } from "../components/form";
@@ -306,19 +307,7 @@ export default function Ajustes() {
       ) : null}
 
       <SectionHeader title="Meta da reserva" />
-      <Card>
-        <Txt w="bold" className="text-2xl">
-          {brl(s.reserva.meta)}
-        </Txt>
-        <View className="mt-3 flex-row flex-wrap gap-2">
-          {[15000, 30000, 50000, 80000].map((m) => (
-            <Chip key={m} label={brl(m)} active={s.reserva.meta === m} onPress={() => s.setMeta(m)} />
-          ))}
-        </View>
-        <Txt tone="muted" className="mt-3 text-xs">
-          Uma referência comum é guardar de 3 a 6 meses dos gastos de vocês.
-        </Txt>
-      </Card>
+      <EditorMeta />
 
       <SectionHeader title="App no celular" />
       <InstalarApp />

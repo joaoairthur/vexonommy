@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { Screen } from "../../components/Screen";
 import { Avatar, Bar, Card, Chip, SectionHeader, Txt } from "../../components/ui";
-import { brl, shortDate } from "../../lib/format";
+import { brl, monthLabel, shortDate } from "../../lib/format";
 import { useStore } from "../../lib/store";
 import { useTheme } from "../../lib/theme";
 import type { Who } from "../../lib/types";
@@ -74,7 +74,7 @@ export default function Reserva() {
   return (
     <Screen title="Reserva de emergência">
       <LinearGradient colors={theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
-        <Txt tone="onPrimary" className="text-sm opacity-80">
+        <Txt tone="onPrimary" className="text-sm opacity-95">
           Guardado por vocês
         </Txt>
         <Txt w="bold" tone="onPrimary" className="mt-1 text-4xl" numberOfLines={1} adjustsFontSizeToFit>
@@ -84,21 +84,31 @@ export default function Reserva() {
           <Bar value={reserva.progresso} className="bg-white" />
         </View>
         <View className="mt-2 flex-row justify-between">
-          <Txt tone="onPrimary" className="text-xs opacity-80">
+          <Txt tone="onPrimary" className="text-xs opacity-95">
             {Math.round(reserva.progresso * 100)}% da meta de {brl(reserva.meta)}
           </Txt>
-          <Txt tone="onPrimary" className="text-xs opacity-80">
+          <Txt tone="onPrimary" className="text-xs opacity-95">
             {falta > 0 ? `faltam ${brl(falta)}` : "meta atingida"}
           </Txt>
         </View>
         <View className="mt-4 rounded-2xl bg-black/25 p-3">
-          <Txt tone="onPrimary" className="text-xs opacity-80">
+          <Txt tone="onPrimary" className="text-xs opacity-95">
             Cobre os gastos do mês por
           </Txt>
           <Txt w="semibold" tone="onPrimary" className="mt-0.5 text-lg">
             {reserva.meses.toFixed(1).replace(".", ",")} meses
           </Txt>
         </View>
+        {reserva.metaMes && reserva.porMes ? (
+          <View className="mt-2 rounded-2xl bg-black/25 p-3">
+            <Txt tone="onPrimary" className="text-xs opacity-95">
+              Para chegar na meta até {monthLabel(reserva.metaMes).toLowerCase()}
+            </Txt>
+            <Txt w="semibold" tone="onPrimary" className="mt-0.5 text-lg">
+              {brl(reserva.porMes)} por mês
+            </Txt>
+          </View>
+        ) : null}
       </LinearGradient>
 
       <SectionHeader title="Quanto cada um guardou" />

@@ -1,3 +1,4 @@
+import type React from "react";
 import "../global.css";
 import {
   Inter_400Regular,
@@ -10,7 +11,7 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import { NovaSenha } from "../components/LoginEmail";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { ActivityIndicator, Image, View } from "react-native";
+import { ActivityIndicator, Image, useWindowDimensions, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "../lib/auth";
 import { capturarConviteDaUrl } from "../lib/convite";
@@ -67,6 +68,32 @@ function Portao() {
   );
 }
 
+/** Desktop/tablet: o app fica numa coluna central com largura de celular (barra de abas inclusa). */
+function Coluna({ children }: { children: React.ReactNode }) {
+  const { width } = useWindowDimensions();
+  const { theme, claro } = useTheme();
+  const largo = width > 640;
+  if (!largo) return <>{children}</>;
+  return (
+    <View style={{ flex: 1, backgroundColor: claro ? "#E9E7F0" : "#000000", alignItems: "center" }}>
+      <View
+        style={{
+          flex: 1,
+          width: "100%",
+          maxWidth: 480,
+          backgroundColor: theme.bg,
+          borderLeftWidth: 1,
+          borderRightWidth: 1,
+          borderColor: claro ? "#DDDAE7" : "#1E1C28",
+          overflow: "hidden",
+        }}
+      >
+        {children}
+      </View>
+    </View>
+  );
+}
+
 function BarraStatus() {
   const { claro } = useTheme();
   return <StatusBar style={claro ? "dark" : "light"} />;
@@ -82,7 +109,9 @@ export default function RootLayout() {
         <AuthProvider>
           <StoreProvider>
             <BarraStatus />
-            <Portao />
+            <Coluna>
+              <Portao />
+            </Coluna>
           </StoreProvider>
         </AuthProvider>
       </ThemeProvider>
