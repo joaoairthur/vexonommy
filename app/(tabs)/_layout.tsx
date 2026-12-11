@@ -89,7 +89,7 @@ export default function TabsLayout() {
                 width: 48,
                 height: 48,
                 borderRadius: 24,
-                marginTop: -14,
+                marginTop: -32, // 8px de respiro entre o círculo e o texto
                 alignItems: "center",
                 justifyContent: "center",
                 // ativa: anel branco em volta do botão
