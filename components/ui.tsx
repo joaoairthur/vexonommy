@@ -1,0 +1,107 @@
+import { ReactNode } from "react";
+import { Pressable, Text, TextProps, View } from "react-native";
+import { useStore } from "../lib/store";
+import type { Who } from "../lib/types";
+
+const family = {
+  regular: "font-inter",
+  medium: "font-inter-medium",
+  semibold: "font-inter-semibold",
+  bold: "font-inter-bold",
+} as const;
+
+const tones = {
+  ink: "text-ink",
+  muted: "text-muted",
+  primary: "text-primary-soft",
+  income: "text-income",
+  expense: "text-expense",
+  onPrimary: "text-white",
+  dark: "text-bg",
+} as const;
+
+interface TxtProps extends TextProps {
+  w?: keyof typeof family;
+  tone?: keyof typeof tones;
+  className?: string;
+}
+
+/** Texto com a família Inter e cores semânticas do design system. */
+export function Txt({ w = "regular", tone = "ink", className = "", ...rest }: TxtProps) {
+  return <Text {...rest} className={`${family[w]} ${tones[tone]} ${className}`} />;
+}
+
+export function Avatar({ who, size = 44 }: { who: Who; size?: number }) {
+  const { nomes } = useStore();
+  return (
+    <View
+      className={`items-center justify-center rounded-full ${who === "eu" ? "bg-eu" : "bg-esposa"}`}
+      style={{ width: size, height: size }}
+    >
+      <Txt w="bold" tone="dark" style={{ fontSize: size * 0.42 }}>
+        {(nomes[who] || "?").charAt(0).toUpperCase()}
+      </Txt>
+    </View>
+  );
+}
+
+export function Chip({
+  label,
+  active,
+  onPress,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      className={`rounded-full px-4 py-2 ${active ? "bg-primary" : "bg-surface-2"}`}
+    >
+      <Txt w="semibold" tone={active ? "onPrimary" : "muted"} className="text-xs">
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <View className={`rounded-card bg-surface p-4 ${className}`}>{children}</View>;
+}
+
+export function SectionHeader({
+  title,
+  action,
+  onAction,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <View className="mb-3 mt-6 flex-row items-center justify-between">
+      <Txt w="semibold" className="text-lg">
+        {title}
+      </Txt>
+      {action ? (
+        <Pressable onPress={onAction} accessibilityRole="link">
+          <Txt w="medium" tone="primary" className="text-sm">
+            {action}
+          </Txt>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** Barra de proporção usada nos resumos por pessoa e por cartão. */
+export function Bar({ value, className = "bg-primary" }: { value: number; className?: string }) {
+  const pct = Math.max(0, Math.min(1, value)) * 100;
+  return (
+    <View className="h-2 overflow-hidden rounded-full bg-surface-2">
+      <View className={`h-2 rounded-full ${className}`} style={{ width: `${pct}%` }} />
+    </View>
+  );
+}

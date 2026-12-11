@@ -1,0 +1,166 @@
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import { ScanLine, Settings } from "lucide-react-native";
+import { Image, Pressable, View } from "react-native";
+import { MonthSwitcher } from "../../components/MonthSwitcher";
+import { Screen } from "../../components/Screen";
+import { BillRow, TxRow } from "../../components/rows";
+import { Avatar, Bar, Card, SectionHeader, Txt } from "../../components/ui";
+import { useAuth } from "../../lib/auth";
+import { brl } from "../../lib/format";
+import { useStore } from "../../lib/store";
+import { useTheme } from "../../lib/theme";
+
+export default function Inicio() {
+  const { theme } = useTheme();
+  const { user } = useAuth();
+  const s = useStore();
+  const router = useRouter();
+  const pendentes = s.bills.filter((b) => !b.paid);
+  const maior = Math.max(s.porPessoa.eu, s.porPessoa.esposa, 1);
+
+  return (
+    <Screen>
+      <View className="mb-4 flex-row items-center">
+        <Image source={require("../../assets/mascot.png")} style={{ width: 34, height: 44 }} resizeMode="contain" accessibilityLabel="vexonommy" />
+        <Txt w="bold" className="ml-2 flex-1 text-xl">
+          vexonommy
+        </Txt>
+        <Pressable
+          onPress={() => router.push("/ajustes")}
+          accessibilityLabel="Ajustes"
+          className="h-11 w-11 items-center justify-center rounded-full bg-surface"
+        >
+          <Settings size={20} color={theme.ink} />
+        </Pressable>
+      </View>
+
+      <View className="mb-4 flex-row items-center">
+        <Avatar who={s.me} size={44} />
+        <View className="ml-3 flex-1">
+          <Txt w="semibold" className="text-lg">
+            Olá, {user?.nome}
+          </Txt>
+          <Txt tone="muted" className="text-xs">
+            {s.parceiroAtivo
+              ? `Você e ${s.nomes[s.me === "eu" ? "esposa" : "eu"]}`
+              : "Convide alguém em Ajustes para dividir o espaço"}
+          </Txt>
+        </View>
+      </View>
+
+      <LinearGradient colors={theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
+        <MonthSwitcher />
+        <View className="items-center py-6">
+          <Txt tone="onPrimary" className="text-sm opacity-80">
+            Gasto total de vocês
+          </Txt>
+          <Txt w="bold" tone="onPrimary" className="mt-1 text-5xl" numberOfLines={1} adjustsFontSizeToFit>
+            {brl(s.total)}
+          </Txt>
+          <Txt tone="onPrimary" className="mt-2 text-xs opacity-80">
+            Cartões {brl(s.totalCartoes)} · Contas fixas {brl(s.totalContas)}
+          </Txt>
+        </View>
+
+        <View className="flex-row gap-3">
+          {(["eu", "esposa"] as const).map((who) => (
+            <View key={who} className="flex-1 rounded-2xl bg-black/25 p-3">
+              <View className="flex-row items-center">
+                <Avatar who={who} size={26} />
+                <Txt w="medium" tone="onPrimary" className="ml-2 text-xs" numberOfLines={1}>
+                  {s.nomes[who]}
+                </Txt>
+              </View>
+              <Txt w="semibold" tone="onPrimary" className="mt-2 text-lg" numberOfLines={1} adjustsFontSizeToFit>
+                {brl(s.porPessoa[who])}
+              </Txt>
+              <View className="mt-2">
+                <Bar value={s.porPessoa[who] / maior} className="bg-white" />
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <View className="mt-3 rounded-2xl bg-black/25 p-3">
+          <Txt tone="onPrimary" className="text-xs opacity-80">
+            Para dividir tudo meio a meio
+          </Txt>
+          <Txt w="semibold" tone="onPrimary" className="mt-0.5">
+            {s.acerto
+              ? `${s.nomes[s.acerto.de]} repassa ${brl(s.acerto.valor)} para ${s.nomes[s.acerto.para]}`
+              : "Tudo certo, ninguém deve nada"}
+          </Txt>
+        </View>
+      </LinearGradient>
+
+      <Pressable
+        onPress={() => router.navigate("/importar")}
+        accessibilityRole="button"
+        className="mt-4 flex-row items-center justify-center rounded-full bg-primary py-4"
+      >
+        <ScanLine size={20} color="#fff" />
+        <Txt w="semibold" tone="onPrimary" className="ml-2">
+          Importar print da fatura
+        </Txt>
+      </Pressable>
+
+      {s.bills.length ? (
+        <>
+          <SectionHeader
+            title={pendentes.length ? `Contas a pagar · ${brl(s.contasPendentes)}` : "Contas fixas pagas"}
+            action="Ver todas"
+            onAction={() => router.navigate("/gastos")}
+          />
+          {(pendentes.length ? pendentes : s.bills).slice(0, 3).map((b) => (
+            <BillRow key={b.id} b={b} />
+          ))}
+        </>
+      ) : null}
+
+      {s.porCartao.length ? (
+        <>
+          <SectionHeader title="Cartões" />
+          <View className="flex-row flex-wrap gap-3">
+            {s.porCartao.map(({ card, total, count }) => (
+              <Card key={card.id} className="min-w-[45%] flex-1">
+                <View className="flex-row items-center justify-between">
+                  <Txt w="semibold">{card.nome}</Txt>
+                  <Avatar who={card.owner} size={22} />
+                </View>
+                <Txt tone="muted" className="mt-0.5 text-xs">
+                  final {card.final} · {count} lançamentos
+                </Txt>
+                <Txt w="bold" className="mt-3 text-xl">
+                  {brl(total)}
+                </Txt>
+              </Card>
+            ))}
+          </View>
+        </>
+      ) : (
+        <Card className="mt-6">
+          <Txt w="semibold">Comece cadastrando seus cartões e contas fixas</Txt>
+          <Txt tone="muted" className="mt-1 text-sm">
+            Em Ajustes você adiciona os cartões de cada um e contas como aluguel, luz e financiamento.
+          </Txt>
+          <Pressable onPress={() => router.push("/ajustes")} className="mt-3">
+            <Txt w="semibold" tone="primary">
+              Abrir Ajustes
+            </Txt>
+          </Pressable>
+        </Card>
+      )}
+
+      <SectionHeader title="Últimos lançamentos" action="Ver todos" onAction={() => router.navigate("/gastos")} />
+      {s.items.slice(0, 4).map((t) => (
+        <TxRow key={t.id} t={t} />
+      ))}
+      {s.items.length === 0 ? (
+        <Txt tone="muted" className="py-4 text-center">
+          Nenhum lançamento neste mês. Importe um print da fatura.
+        </Txt>
+      ) : null}
+    </Screen>
+  );
+}
