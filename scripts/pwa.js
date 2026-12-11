@@ -28,7 +28,25 @@ const sw = `
     </script>
 `;
 
+// Conteúdo para quem abre sem JavaScript (como o robô de verificação do Google):
+// descreve o app e traz os links de privacidade e termos.
+const semJs = `
+    <noscript>
+      <main style="max-width:640px;margin:0 auto;padding:40px 20px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#fff">
+        <h1>vexonommy</h1>
+        <p>O dinheiro de vocês, num só lugar. App gratuito para organizar as finanças de duas pessoas:
+        cartões de cada um, contas fixas (aluguel, luz, financiamento), importação de prints da fatura,
+        gráficos de gastos por finalidade, reserva de emergência e divisão meio a meio.</p>
+        <p>O login é feito com a conta Google; usamos apenas nome, e-mail e foto do perfil.</p>
+        <p><a style="color:#b57bff" href="/privacidade.html">Política de Privacidade</a> ·
+        <a style="color:#b57bff" href="/termos.html">Termos de Uso</a></p>
+      </main>
+    </noscript>
+`;
+
 html = html
+  .replace(/<noscript>[\s\S]*?<\/noscript>/, "")
+  .replace(/<body([^>]*)>/, (m) => `${m}${semJs}`)
   .replace(/<title>.*?<\/title>/, "<title>vexonommy</title>")
   .replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no" />')
   .replace("</head>", `${head}</head>`)

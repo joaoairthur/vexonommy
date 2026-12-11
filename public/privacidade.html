@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Política de Privacidade · vexonommy</title>
+<meta name="description" content="Como o vexonommy coleta, usa, guarda e protege os seus dados." />
+<link rel="icon" href="/favicon.png" />
+<style>
+  :root { --bg:#060608; --surface:#131219; --ink:#fff; --muted:#a6a2b8; --roxo:#b57bff; --laranja:#ff9a4d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:40px 20px 64px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
+  header img { width:44px; height:auto; }
+  header a { color:var(--ink); text-decoration:none; font-weight:700; font-size:22px; }
+  h1 { font-size:30px; line-height:1.2; margin:0 0 6px; }
+  h2 { font-size:19px; margin:32px 0 8px; background:linear-gradient(90deg,var(--roxo),var(--laranja)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p, li { color:#e6e3ef; }
+  .muted { color:var(--muted); font-size:14px; }
+  .card { background:var(--surface); border-radius:20px; padding:18px 20px; margin:16px 0; }
+  a { color:var(--roxo); }
+  footer { margin-top:48px; display:flex; gap:18px; flex-wrap:wrap; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="/brand/mascot.png" alt="" /><a href="/">vexonommy</a></header>
+
+  <h1>Política de Privacidade</h1>
+  <p class="muted">Última atualização: 11 de dezembro de 2026</p>
+
+  <div class="card">
+    O vexonommy é um app para organizar as finanças de até duas pessoas que dividem a vida: cartões, contas
+    fixas, reserva de emergência e quem gastou o quê. Esta política explica quais dados usamos, para quê, onde
+    ficam guardados e como você pode apagá-los.
+  </div>
+
+  <h2>1. Dados que recebemos da sua conta Google</h2>
+  <p>Quando você entra com o Google, recebemos apenas as informações básicas do seu perfil, pelos escopos
+  <code>openid</code>, <code>email</code> e <code>profile</code>:</p>
+  <ul>
+    <li>nome;</li>
+    <li>endereço de e-mail;</li>
+    <li>foto do perfil (quando existir).</li>
+  </ul>
+  <p>Usamos esses dados somente para criar a sua conta, identificar você ao entrar e mostrar o seu nome para a
+  pessoa que divide o espaço com você. <strong>Não</strong> acessamos o seu Gmail, Google Drive, Agenda,
+  contatos ou qualquer outro dado da sua conta Google.</p>
+
+  <h2>2. Dados que você cadastra no app</h2>
+  <ul>
+    <li>cartões: nome do banco ou cartão e os <strong>últimos 4 dígitos</strong> (nunca o número completo,
+    a validade ou o código de segurança);</li>
+    <li>lançamentos: descrição, valor, data, finalidade e quem pagou;</li>
+    <li>contas fixas (como aluguel, luz e financiamento): nome, valor, dia de vencimento e se foi paga;</li>
+    <li>valores guardados na reserva de emergência e a meta definida.</li>
+  </ul>
+  <p>As imagens (prints) de faturas que você escolhe para importar são lidas no seu aparelho para montar os
+  lançamentos e <strong>não ficam armazenadas</strong> nos nossos servidores.</p>
+
+  <h2>3. Com quem os dados são compartilhados</h2>
+  <ul>
+    <li>Com a pessoa que você convidar para o seu espaço (ou que convidou você). Só ela vê os dados do espaço.</li>
+    <li>Com os provedores de infraestrutura que fazem o app funcionar: <strong>Supabase</strong> (banco de
+    dados e login) e <strong>Vercel</strong> (hospedagem do site). Eles processam os dados apenas para prestar
+    esse serviço.</li>
+  </ul>
+  <p>Não vendemos seus dados, não exibimos anúncios e não usamos seus dados para publicidade.</p>
+
+  <h2>4. Onde e como os dados ficam guardados</h2>
+  <p>Os dados ficam no banco de dados do Supabase, em servidores nos Estados Unidos. Toda comunicação é feita
+  por conexão criptografada (HTTPS). O banco tem regras de acesso que garantem que cada espaço só consiga ler
+  e alterar os próprios dados.</p>
+
+  <h2>5. Uso dos dados do Google (Uso Limitado)</h2>
+  <p>O uso e a transferência, para qualquer outro app, de informações recebidas das APIs do Google seguem a
+  <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Política de Dados
+  do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado.</p>
+
+  <h2>6. Seus direitos e exclusão de dados</h2>
+  <p>Você pode pedir a qualquer momento acesso, correção ou exclusão dos seus dados e da sua conta. Com a
+  exclusão, apagamos o seu perfil e os dados do seu espaço; se outra pessoa também participa do espaço, os
+  lançamentos dela continuam com ela. Você também pode remover o acesso do vexonommy à sua conta Google em
+  <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>.</p>
+
+  <h2>7. Crianças</h2>
+  <p>O vexonommy não é destinado a menores de 18 anos.</p>
+
+  <h2>8. Alterações</h2>
+  <p>Se esta política mudar, atualizamos a data no topo desta página.</p>
+
+  <h2>9. Contato</h2>
+  <p>Dúvidas ou pedidos sobre privacidade:
+  <a href="https://github.com/joaoairthur/vexonommy/issues" rel="noopener">github.com/joaoairthur/vexonommy/issues</a>
+  ou pelo e-mail de suporte exibido na tela de login do Google.</p>
+
+  <footer>
+    <a href="/">Início</a>
+    <a href="/termos.html">Termos de Uso</a>
+  </footer>
+</main>
+</body>
+</html>
