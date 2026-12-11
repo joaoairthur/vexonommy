@@ -1,10 +1,15 @@
 import { Tabs } from "expo-router";
 import { ChartPie, House, PiggyBank, Receipt, Sparkles } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../lib/theme";
 
 export default function TabsLayout() {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  // área segura: barrinha de gestos do iPhone e navegação do Android
+  const baixo = Math.max(insets.bottom, Platform.OS === "android" ? 10 : 8);
   return (
     <Tabs
       screenOptions={{
@@ -12,8 +17,16 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: theme.bg },
         tabBarActiveTintColor: theme.soft,
         tabBarInactiveTintColor: theme.muted,
-        tabBarStyle: { backgroundColor: theme.surface, borderTopWidth: 0, height: 84, paddingTop: 8 },
-        tabBarLabelStyle: { fontFamily: "Inter_500Medium", fontSize: 11 },
+        tabBarStyle: {
+          backgroundColor: theme.surface,
+          borderTopWidth: 0,
+          height: 70 + baixo,
+          paddingTop: 6,
+          paddingBottom: baixo,
+          overflow: "visible",
+        },
+        tabBarItemStyle: { paddingVertical: 2 },
+        tabBarLabelStyle: { fontFamily: "Inter_500Medium", fontSize: 11, marginTop: 2 },
       }}
     >
       <Tabs.Screen
@@ -33,7 +46,7 @@ export default function TabsLayout() {
               colors={[theme.hero[0], theme.hero[2]]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={{ width: 50, height: 50, borderRadius: 25, marginTop: -16, alignItems: "center", justifyContent: "center" }}
+              style={{ width: 48, height: 48, borderRadius: 24, marginTop: -14, alignItems: "center", justifyContent: "center" }}
             >
               <Sparkles size={22} color="#fff" />
             </LinearGradient>

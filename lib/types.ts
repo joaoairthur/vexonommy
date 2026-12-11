@@ -80,6 +80,10 @@ export interface Transaction {
 /** Lançamento extraído do print, ainda em revisão. */
 export interface Draft extends Transaction {
   selected: boolean;
+  /** "arquivo" = lido de OFX/CSV; "exemplo" = leitura de print/PDF ainda simulada */
+  origem?: "arquivo" | "exemplo";
+  /** já existe um lançamento igual (mesma data, valor e descrição) */
+  duplicado?: boolean;
 }
 
 /** Conta fixa mensal (aluguel, luz, financiamento...). */

@@ -15,7 +15,13 @@ const head = `
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="vexonommy" />
-    <style>html,body{background:#060608;}</style>
+    <style>
+      html, body { background:#060608; height:100%; margin:0; overscroll-behavior:none; }
+      body { overflow:hidden; }
+      #root { display:flex; height:100%; }
+      /* Safari e Chrome no celular: altura real da tela, sem ficar atrás das barras do navegador */
+      @supports (height: 100dvh) { html, body, #root { height:100dvh; } }
+    </style>
 `;
 
 const sw = `

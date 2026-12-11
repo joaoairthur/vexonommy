@@ -66,6 +66,13 @@ O ícone do gato aparece na tela inicial e o app abre em tela cheia.
 Qualquer outra pessoa que entrar com o Google cria o próprio espaço, separado do
 de vocês.
 
+## Importar faturas
+
+- **OFX e CSV:** lidos de verdade no aparelho (`lib/extratos.ts`). Só gastos entram:
+  pagamentos de fatura, estornos e créditos ficam de fora. A finalidade é sugerida
+  pela descrição e lançamentos repetidos já chegam desmarcados.
+- **Prints e PDF:** aceitos, mas a leitura por IA ainda devolve exemplos (`lib/extract.ts`).
+
 ## Ainda falta
 
-- **Leitura real dos prints por IA:** `lib/extract.ts` ainda devolve exemplos.
+- **Leitura real de prints e PDF por IA.**

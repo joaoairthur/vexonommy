@@ -32,5 +32,6 @@ export async function extrairLancamentos(
     payer,
     card: cardId,
     selected: true,
+    origem: "exemplo" as const,
   }));
 }
