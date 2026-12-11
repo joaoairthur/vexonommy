@@ -1,5 +1,9 @@
+import { useRouter } from "expo-router";
+import { Trash2 } from "lucide-react-native";
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { CartaoTile, SeloCartao, SemCartaoTile } from "../../components/Cartao";
+import { CategoryIcon } from "../../components/CategoryIcon";
 import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { PessoaFilter } from "../../components/PessoaFilter";
 import { Screen } from "../../components/Screen";
@@ -7,24 +11,92 @@ import { BillRow, TxRow } from "../../components/rows";
 import { Bar, Card, Chip, SectionHeader, Txt } from "../../components/ui";
 import { brl } from "../../lib/format";
 import { Pessoa, useStore } from "../../lib/store";
+import { CATEGORIES, CATEGORY_COLOR, type Category, type Transaction } from "../../lib/types";
 
 type Aba = "cartoes" | "contas";
+const SEM = "__sem__";
+
+/** Ações de um lançamento aberto: trocar cartão, finalidade ou excluir. */
+function AcoesLancamento({ t, onFim }: { t: Transaction; onFim: () => void }) {
+  const s = useStore();
+  const [confirmar, setConfirmar] = useState(false);
+  return (
+    <View>
+      <Txt tone="muted" className="mb-1.5 text-[11px]">
+        Cartão
+      </Txt>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View className="flex-row gap-2">
+          {s.cards.map((c) => (
+            <Pressable
+              key={c.id}
+              onPress={() => (s.updateTransactions([t.id], { card: c.id, payer: c.owner }), onFim())}
+              className={`flex-row items-center rounded-full py-1.5 pl-1.5 pr-3 ${t.card === c.id ? "bg-primary" : "bg-surface"}`}
+            >
+              <SeloCartao card={c} size={22} />
+              <Txt w="semibold" className="ml-1.5 text-xs">
+                {c.nome}
+              </Txt>
+            </Pressable>
+          ))}
+        </View>
+      </ScrollView>
+      <Txt tone="muted" className="mb-1.5 mt-3 text-[11px]">
+        Finalidade
+      </Txt>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View className="flex-row gap-2">
+          {CATEGORIES.map((c) => (
+            <Chip
+              key={c}
+              label={c}
+              active={t.category === c}
+              onPress={() => (s.updateTransactions([t.id], { category: c }), onFim())}
+            />
+          ))}
+        </View>
+      </ScrollView>
+      <Pressable
+        onPress={() => (confirmar ? (s.deleteTransactions([t.id]), onFim()) : setConfirmar(true))}
+        className={`mt-3 flex-row items-center justify-center rounded-full py-2.5 ${confirmar ? "bg-expense" : "bg-surface"}`}
+      >
+        <Trash2 size={16} color="#fff" />
+        <Txt w="semibold" tone="onPrimary" className="ml-2 text-sm">
+          {confirmar ? "Toque de novo para excluir" : "Excluir lançamento"}
+        </Txt>
+      </Pressable>
+    </View>
+  );
+}
 
 export default function Gastos() {
   const s = useStore();
+  const router = useRouter();
   const [aba, setAba] = useState<Aba>("cartoes");
   const [pessoa, setPessoa] = useState<Pessoa>("casal");
   const [cartao, setCartao] = useState<string>("todos");
+  const [aberto, setAberto] = useState<string | null>(null);
 
   const daPessoa = <T extends { payer: string }>(l: T[]) =>
     pessoa === "casal" ? l : l.filter((x) => x.payer === pessoa);
 
-  const lista = daPessoa(cartao === "todos" ? s.items : s.items.filter((t) => t.card === cartao));
+  const doCartao = cartao === "todos" ? s.items : cartao === SEM ? s.semCartao : s.items.filter((t) => t.card === cartao);
+  const lista = daPessoa(doCartao);
   const contas = daPessoa(s.bills);
   const cartoes = s.porCartao.filter((c) => pessoa === "casal" || c.card.owner === pessoa);
-  const totalCartoes = cartoes.reduce((x, c) => x + c.total, 0);
+  const sem = daPessoa(s.semCartao);
   const pagas = contas.filter((b) => b.paid).length;
   const totalContas = contas.reduce((x, b) => x + b.amount, 0);
+  const totalLista = lista.reduce((x, t) => x + t.amount, 0);
+
+  const selecionado = s.cards.find((c) => c.id === cartao);
+
+  // finalidades do cartão (ou de todos) no mês
+  const porCat = new Map<Category, number>();
+  for (const t of lista) porCat.set(t.category, (porCat.get(t.category) ?? 0) + t.amount);
+  const cats = [...porCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  const escolher = (id: string) => (setCartao(cartao === id ? "todos" : id), setAberto(null));
 
   return (
     <Screen title="Gastos">
@@ -42,39 +114,119 @@ export default function Gastos() {
 
       {aba === "cartoes" ? (
         <>
-          <SectionHeader title="Por cartão" />
-          {cartoes.map(({ card, total, count }) => (
-            <Card key={card.id} className="mb-2">
-              <View className="flex-row items-center justify-between">
-                <Txt w="semibold">
-                  {card.nome} · final {card.final}
-                </Txt>
-                <Txt w="bold">{brl(total)}</Txt>
-              </View>
-              <View className="mt-3">
-                <Bar value={totalCartoes ? total / totalCartoes : 0} />
-              </View>
-              <Txt tone="muted" className="mt-2 text-xs">
-                {count} lançamentos · de {s.nomes[card.owner]}
-              </Txt>
-            </Card>
-          ))}
+          <SectionHeader title="Seus cartões" action="+ Cartão" onAction={() => router.push("/ajustes")} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }}>
+            <View className="flex-row gap-3 px-5">
+              {cartoes.map(({ card, total, count }) => (
+                <CartaoTile
+                  key={card.id}
+                  card={card}
+                  total={total}
+                  count={count}
+                  ativo={cartao === card.id}
+                  onPress={() => escolher(card.id)}
+                />
+              ))}
+              {sem.length ? (
+                <SemCartaoTile
+                  total={sem.reduce((x, t) => x + t.amount, 0)}
+                  count={sem.length}
+                  ativo={cartao === SEM}
+                  onPress={() => escolher(SEM)}
+                />
+              ) : null}
+              {cartoes.length === 0 && !sem.length ? (
+                <Pressable
+                  onPress={() => router.push("/ajustes")}
+                  className="h-[124px] w-[200px] items-center justify-center rounded-[22px] border-2 border-dashed border-line"
+                >
+                  <Txt tone="primary" w="semibold">
+                    + Cadastrar cartão
+                  </Txt>
+                </Pressable>
+              ) : null}
+            </View>
+          </ScrollView>
 
-          <SectionHeader title={`Lançamentos · ${brl(lista.reduce((x, t) => x + t.amount, 0))}`} />
-          <View className="mb-3 flex-row flex-wrap gap-2">
-            <Chip label="Todos" active={cartao === "todos"} onPress={() => setCartao("todos")} />
-            {s.cards.map((c) => (
-              <Chip key={c.id} label={c.nome} active={cartao === c.id} onPress={() => setCartao(c.id)} />
-            ))}
-          </View>
+          {cartao === SEM && sem.length && s.cards.length ? (
+            <Card className="mt-3">
+              <Txt w="semibold">De qual cartão são estes {sem.length} lançamentos?</Txt>
+              <Txt tone="muted" className="mb-3 mt-1 text-xs">
+                Eles foram importados antes de existir um cartão. Escolha para mover todos de uma vez.
+              </Txt>
+              <View className="flex-row flex-wrap gap-2">
+                {s.cards.map((c) => (
+                  <Pressable
+                    key={c.id}
+                    onPress={() => {
+                      s.updateTransactions(
+                        sem.map((t) => t.id),
+                        { card: c.id, payer: c.owner },
+                      );
+                      setCartao(c.id);
+                    }}
+                    className="flex-row items-center rounded-full bg-surface-2 py-1.5 pl-1.5 pr-3"
+                  >
+                    <SeloCartao card={c} size={24} />
+                    <Txt w="semibold" className="ml-2 text-sm">
+                      {c.nome}
+                    </Txt>
+                  </Pressable>
+                ))}
+              </View>
+            </Card>
+          ) : null}
+
+          {lista.length ? (
+            <Card className="mt-3">
+              <View className="mb-3 flex-row items-center">
+                {selecionado ? <SeloCartao card={selecionado} size={28} /> : null}
+                <Txt w="semibold" className={selecionado ? "ml-2" : ""}>
+                  {selecionado ? `Para onde foi no ${selecionado.nome}` : cartao === SEM ? "Sem cartão" : "Todos os cartões"}
+                </Txt>
+              </View>
+              {cats.map(([cat, v]) => (
+                <View key={cat} className="mb-2.5 flex-row items-center">
+                  <CategoryIcon category={cat} size={30} />
+                  <View className="ml-2.5 flex-1">
+                    <View className="flex-row justify-between">
+                      <Txt className="text-sm">{cat}</Txt>
+                      <Txt w="semibold" className="text-sm">
+                        {brl(v)}
+                      </Txt>
+                    </View>
+                    <View className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
+                      <View
+                        className="h-1.5 rounded-full"
+                        style={{ width: `${totalLista ? (v / totalLista) * 100 : 0}%`, backgroundColor: CATEGORY_COLOR[cat] }}
+                      />
+                    </View>
+                  </View>
+                </View>
+              ))}
+            </Card>
+          ) : null}
+
+          <SectionHeader title={`Lançamentos · ${brl(totalLista)}`} />
           {lista.map((t) => (
-            <TxRow key={t.id} t={t} />
+            <TxRow
+              key={t.id}
+              t={t}
+              aberto={aberto === t.id}
+              onPress={() => setAberto(aberto === t.id ? null : t.id)}
+            >
+              <AcoesLancamento t={t} onFim={() => setAberto(null)} />
+            </TxRow>
           ))}
           {lista.length === 0 ? (
             <Txt tone="muted" className="py-6 text-center">
               Nada por aqui neste mês.
             </Txt>
-          ) : null}
+          ) : (
+            <Txt tone="muted" className="mt-1 text-center text-[11px]">
+              Toque num lançamento para trocar o cartão, a finalidade ou excluir.
+            </Txt>
+          )}
         </>
       ) : (
         <>

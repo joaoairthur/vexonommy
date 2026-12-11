@@ -1,7 +1,8 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ScanLine, Settings } from "lucide-react-native";
-import { Image, Pressable, View } from "react-native";
+import { Image, Pressable, ScrollView, View } from "react-native";
+import { CartaoTile, SemCartaoTile } from "../../components/Cartao";
 import { ConviteCard } from "../../components/ConviteCard";
 import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { Screen } from "../../components/Screen";
@@ -127,23 +128,22 @@ export default function Inicio() {
 
       {s.porCartao.length ? (
         <>
-          <SectionHeader title="Cartões" />
-          <View className="flex-row flex-wrap gap-3">
-            {s.porCartao.map(({ card, total, count }) => (
-              <Card key={card.id} className="min-w-[45%] flex-1">
-                <View className="flex-row items-center justify-between">
-                  <Txt w="semibold">{card.nome}</Txt>
-                  <Avatar who={card.owner} size={22} />
-                </View>
-                <Txt tone="muted" className="mt-0.5 text-xs">
-                  final {card.final} · {count} lançamentos
-                </Txt>
-                <Txt w="bold" className="mt-3 text-xl">
-                  {brl(total)}
-                </Txt>
-              </Card>
-            ))}
-          </View>
+          <SectionHeader title="Cartões" action="Ver por cartão" onAction={() => router.navigate("/gastos")} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }}>
+            <View className="flex-row gap-3 px-5">
+              {s.porCartao.map(({ card, total, count }) => (
+                <CartaoTile key={card.id} card={card} total={total} count={count} largura={180} onPress={() => router.navigate("/gastos")} />
+              ))}
+              {s.semCartao.length ? (
+                <SemCartaoTile
+                  largura={180}
+                  total={s.semCartao.reduce((x, t) => x + t.amount, 0)}
+                  count={s.semCartao.length}
+                  onPress={() => router.navigate("/gastos")}
+                />
+              ) : null}
+            </View>
+          </ScrollView>
         </>
       ) : (
         <Card className="mt-6">

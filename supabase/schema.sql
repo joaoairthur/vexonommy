@@ -154,3 +154,8 @@ grant select, update on public.couples to authenticated;
 grant select on public.members to authenticated;
 grant select, insert, update, delete on public.cards, public.transactions, public.bills,
   public.bill_payments, public.reserve_contributions to authenticated;
+
+-- ---------- Banco e imagem do cartão ----------
+alter table public.cards add column if not exists bank text;
+alter table public.cards add column if not exists logo text check (logo is null or length(logo) <= 200000);
+alter table public.cards alter column last4 set default '';

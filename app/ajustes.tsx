@@ -1,17 +1,21 @@
 import { useRouter } from "expo-router";
-import { LogOut, Plus, Trash2, X } from "lucide-react-native";
+import * as ImagePicker from "expo-image-picker";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import { ImageUp, LogOut, Plus, Trash2, X } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
+import { CartaoTile, SeloCartao, bancoDoCartao } from "../components/Cartao";
 import { CategoryIcon } from "../components/CategoryIcon";
 import { ConviteCard } from "../components/ConviteCard";
 import { Button, Field } from "../components/form";
 import { Screen } from "../components/Screen";
 import { Avatar, Card, Chip, SectionHeader, Txt } from "../components/ui";
 import { useAuth } from "../lib/auth";
+import { BANCOS, bancoPorId } from "../lib/bancos";
 import { brl, parseValor } from "../lib/format";
 import { useStore } from "../lib/store";
 import { themes, ThemeName, useTheme } from "../lib/theme";
-import { CATEGORIES, type Category, type Who } from "../lib/types";
+import { CATEGORIES, type Card as Cartao, type Category, type Who } from "../lib/types";
 
 function SeletorPessoa({ value, onChange }: { value: Who; onChange: (w: Who) => void }) {
   const { nomes } = useStore();
@@ -24,25 +28,112 @@ function SeletorPessoa({ value, onChange }: { value: Who; onChange: (w: Who) => 
   );
 }
 
-function NovoCartao({ onDone }: { onDone: () => void }) {
-  const { addCard, me } = useStore();
-  const [nome, setNome] = useState("");
-  const [final, setFinal] = useState("");
-  const [dono, setDono] = useState<Who>(me);
-  const ok = nome.trim() && /^\d{4}$/.test(final);
+/** Escolhe a imagem do cartão na galeria, recorta quadrada e reduz para 160px. */
+async function escolherLogo(): Promise<string | null> {
+  const r = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsEditing: true,
+    aspect: [1, 1],
+    quality: 1,
+  });
+  if (r.canceled) return null;
+  const ref = await ImageManipulator.manipulate(r.assets[0].uri).resize({ width: 160 }).renderAsync();
+  const img = await ref.saveAsync({ format: SaveFormat.PNG, base64: true });
+  return img.base64 ? `data:image/png;base64,${img.base64}` : null;
+}
+
+/** Cadastro e edição de cartão: banco, final, dono e imagem opcional. */
+function EditorCartao({ card, onDone }: { card?: Cartao; onDone: () => void }) {
+  const { addCard, updateCard, me } = useStore();
+  const [banco, setBanco] = useState<string>(card ? bancoDoCartao(card).id : "nubank");
+  const [nome, setNome] = useState(card?.nome ?? "");
+  const [final, setFinal] = useState(card?.final ?? "");
+  const [dono, setDono] = useState<Who>(card?.owner ?? me);
+  const [logo, setLogo] = useState<string | null>(card?.logo ?? null);
+  const [salvando, setSalvando] = useState(false);
+  const b = bancoPorId(banco)!;
+  const nomeFinal = nome.trim() || (b.id === "outro" ? "" : b.nome);
+  const ok = !!nomeFinal && (final === "" || /^\d{4}$/.test(final));
+  const previa: Cartao = { id: card?.id ?? "previa", nome: nomeFinal || "Cartão", final, owner: dono, banco, logo };
+
   return (
     <Card className="mb-3">
-      <Field label="Banco ou nome do cartão" value={nome} onChangeText={setNome} placeholder="Ex.: Nubank" />
-      <Field label="Últimos 4 dígitos" value={final} onChangeText={setFinal} keyboardType="number-pad" maxLength={4} placeholder="1234" />
+      <View className="mb-4 items-center">
+        <CartaoTile card={previa} total={0} count={0} largura={230} />
+      </View>
+      <Txt w="medium" tone="muted" className="mb-1.5 text-xs">
+        Banco
+      </Txt>
+      <View className="mb-3 flex-row flex-wrap gap-2">
+        {BANCOS.map((x) => (
+          <Pressable
+            key={x.id}
+            onPress={() => setBanco(x.id)}
+            accessibilityLabel={x.nome}
+            className={`flex-row items-center rounded-full py-1.5 pl-1.5 pr-3 ${banco === x.id ? "bg-primary" : "bg-surface-2"}`}
+          >
+            <SeloCartao banco={x} size={22} />
+            <Txt w="medium" className="ml-1.5 text-xs">
+              {x.nome}
+            </Txt>
+          </Pressable>
+        ))}
+      </View>
+      <Field
+        label="Nome do cartão (opcional)"
+        value={nome}
+        onChangeText={setNome}
+        placeholder={b.id === "outro" ? "Ex.: Cartão da loja" : `${b.nome} (padrão)`}
+      />
+      <Field
+        label="Últimos 4 dígitos (opcional)"
+        value={final}
+        onChangeText={(t) => setFinal(t.replace(/\D/g, ""))}
+        keyboardType="number-pad"
+        maxLength={4}
+        placeholder="1234"
+      />
       <Txt w="medium" tone="muted" className="mb-1.5 text-xs">
         De quem é
       </Txt>
       <SeletorPessoa value={dono} onChange={setDono} />
+
+      <Txt w="medium" tone="muted" className="mb-1.5 text-xs">
+        Imagem do cartão (opcional)
+      </Txt>
+      <View className="mb-4 flex-row items-center gap-3">
+        <SeloCartao card={previa} size={44} />
+        <Pressable
+          onPress={async () => {
+            const l = await escolherLogo();
+            if (l) setLogo(l);
+          }}
+          className="flex-row items-center rounded-full bg-surface-2 px-4 py-2.5"
+        >
+          <ImageUp size={16} color="#fff" />
+          <Txt w="medium" className="ml-2 text-sm">
+            {logo ? "Trocar imagem" : "Enviar imagem"}
+          </Txt>
+        </Pressable>
+        {logo ? (
+          <Pressable onPress={() => setLogo(null)} className="px-2 py-2.5">
+            <Txt tone="muted" className="text-sm">
+              Remover
+            </Txt>
+          </Pressable>
+        ) : null}
+      </View>
+
       <Button
-        label="Salvar cartão"
+        label={card ? "Salvar alterações" : "Salvar cartão"}
         disabled={!ok}
+        loading={salvando}
         onPress={async () => {
-          await addCard({ nome: nome.trim(), final, owner: dono });
+          setSalvando(true);
+          const dados = { nome: nomeFinal, final, owner: dono, banco, logo };
+          if (card) await updateCard(card.id, dados);
+          else await addCard(dados);
+          setSalvando(false);
           onDone();
         }}
       />
@@ -101,6 +192,7 @@ export default function Ajustes() {
   const { user, signOut, mode } = useAuth();
   const s = useStore();
   const [form, setForm] = useState<"cartao" | "conta" | null>(null);
+  const [editando, setEditando] = useState<string | null>(null);
   const { theme } = useTheme();
 
   return (
@@ -144,23 +236,32 @@ export default function Ajustes() {
         action={form === "cartao" ? "Cancelar" : "+ Adicionar"}
         onAction={() => setForm(form === "cartao" ? null : "cartao")}
       />
-      {form === "cartao" ? <NovoCartao onDone={() => setForm(null)} /> : null}
-      {s.cards.map((c) => (
-        <View key={c.id} className="mb-2 flex-row items-center rounded-card bg-surface p-3">
-          <Avatar who={c.owner} size={36} />
-          <View className="ml-3 flex-1">
-            <Txt w="semibold">
-              {c.nome} · final {c.final}
-            </Txt>
-            <Txt tone="muted" className="text-xs">
-              Cartão de {s.nomes[c.owner]}
-            </Txt>
-          </View>
-          <Pressable onPress={() => s.removeCard(c.id)} accessibilityLabel={`Remover ${c.nome}`} className="p-2">
-            <Trash2 size={18} color={theme.muted} />
+      {form === "cartao" ? <EditorCartao onDone={() => setForm(null)} /> : null}
+      {s.cards.map((c) =>
+        editando === c.id ? (
+          <EditorCartao key={c.id} card={c} onDone={() => setEditando(null)} />
+        ) : (
+          <Pressable
+            key={c.id}
+            onPress={() => setEditando(c.id)}
+            className="mb-2 flex-row items-center rounded-card bg-surface p-3"
+          >
+            <SeloCartao card={c} size={40} />
+            <View className="ml-3 flex-1">
+              <Txt w="semibold">
+                {c.nome}
+                {c.final ? ` · final ${c.final}` : ""}
+              </Txt>
+              <Txt tone="muted" className="text-xs">
+                Cartão de {s.nomes[c.owner]} · toque para editar
+              </Txt>
+            </View>
+            <Pressable onPress={() => s.removeCard(c.id)} accessibilityLabel={`Remover ${c.nome}`} className="p-2">
+              <Trash2 size={18} color={theme.muted} />
+            </Pressable>
           </Pressable>
-        </View>
-      ))}
+        ),
+      )}
 
       <SectionHeader
         title="Contas fixas"

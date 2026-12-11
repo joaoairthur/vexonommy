@@ -71,7 +71,14 @@ interface Store {
 
   togglePaid: (billId: string) => Promise<void>;
   addMany: (list: Transaction[]) => Promise<void>;
-  addCard: (c: Omit<Card, "id">) => Promise<void>;
+  /** cria o cartão e devolve o id */
+  addCard: (c: Omit<Card, "id">) => Promise<string | null>;
+  updateCard: (id: string, mudanca: Partial<Omit<Card, "id">>) => Promise<void>;
+  /** muda campos de lançamentos (cartão, finalidade...) */
+  updateTransactions: (ids: string[], mudanca: Partial<Pick<Transaction, "card" | "category" | "payer">>) => Promise<void>;
+  deleteTransactions: (ids: string[]) => Promise<void>;
+  /** lançamentos do mês sem cartão (ex.: importados antes de cadastrar cartões) */
+  semCartao: Transaction[];
   removeCard: (id: string) => Promise<void>;
   addBill: (b: Omit<Bill, "id">) => Promise<void>;
   removeBill: (id: string) => Promise<void>;
@@ -168,7 +175,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setNomes(n);
     setParceiroAtivo((members.data ?? []).length >= 2);
     setCards(
-      (cardsR.data ?? []).map((c) => ({ id: c.id, nome: c.name, final: c.last4, owner: c.owner as Who })),
+      (cardsR.data ?? []).map((c) => ({
+        id: c.id,
+        nome: c.name,
+        final: c.last4 ?? "",
+        owner: c.owner as Who,
+        banco: c.bank,
+        logo: c.logo,
+      })),
     );
     setAll(
       (tx.data ?? []).map((t) => ({
@@ -307,6 +321,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       contasPendentes,
       total,
       porCartao,
+      semCartao: items.filter((t) => !t.card || !cards.some((c) => c.id === t.card)),
       porPessoa,
       acerto,
       despesas,
@@ -361,11 +376,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       addCard: async (c) => {
         if (!sb) {
-          setCards((p) => [...p, { ...c, id: uid() }]);
-          return;
+          const id = uid();
+          setCards((p) => [...p, { ...c, id }]);
+          return id;
         }
-        await sb.from("cards").insert({ couple_id: coupleId, name: c.nome, last4: c.final, owner: c.owner });
+        const { data } = await sb
+          .from("cards")
+          .insert({ couple_id: coupleId, name: c.nome, last4: c.final, owner: c.owner, bank: c.banco ?? null, logo: c.logo ?? null })
+          .select("id")
+          .single();
         await reload();
+        return (data?.id as string) ?? null;
+      },
+      updateCard: async (id, m) => {
+        setCards((p) => p.map((c) => (c.id === id ? { ...c, ...m } : c)));
+        if (!sb) return;
+        const row: Record<string, unknown> = {};
+        if (m.nome !== undefined) row.name = m.nome;
+        if (m.final !== undefined) row.last4 = m.final;
+        if (m.owner !== undefined) row.owner = m.owner;
+        if (m.banco !== undefined) row.bank = m.banco;
+        if (m.logo !== undefined) row.logo = m.logo;
+        await sb.from("cards").update(row).eq("id", id);
+      },
+      updateTransactions: async (ids, m) => {
+        setAll((p) => p.map((t) => (ids.includes(t.id) ? { ...t, ...m } : t)));
+        if (!sb || !ids.length) return;
+        const row: Record<string, unknown> = {};
+        if (m.card !== undefined) row.card_id = m.card || null;
+        if (m.category !== undefined) row.category = m.category;
+        if (m.payer !== undefined) row.payer = m.payer;
+        await sb.from("transactions").update(row).in("id", ids);
+      },
+      deleteTransactions: async (ids) => {
+        setAll((p) => p.filter((t) => !ids.includes(t.id)));
+        if (sb && ids.length) await sb.from("transactions").delete().in("id", ids);
       },
       removeCard: async (id) => {
         setCards((p) => p.filter((c) => c.id !== id));

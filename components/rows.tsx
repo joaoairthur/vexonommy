@@ -1,34 +1,51 @@
 import { Check } from "lucide-react-native";
+import { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { brl, shortDate } from "../lib/format";
 import { useStore } from "../lib/store";
 import type { BillView, Transaction } from "../lib/types";
+import { SeloCartao } from "./Cartao";
 import { CategoryIcon } from "./CategoryIcon";
 import { Avatar, Txt } from "./ui";
 
-export function TxRow({ t }: { t: Transaction }) {
+export function TxRow({
+  t,
+  onPress,
+  aberto,
+  children,
+}: {
+  t: Transaction;
+  onPress?: () => void;
+  aberto?: boolean;
+  /** ações mostradas quando o lançamento está aberto */
+  children?: ReactNode;
+}) {
   const { cardById } = useStore();
   const card = cardById(t.card);
   return (
-    <View className="mb-2 flex-row items-center rounded-card bg-surface p-3">
-      <CategoryIcon category={t.category} />
-      <View className="ml-3 mr-2 flex-1">
-        <Txt w="semibold" numberOfLines={1}>
-          {t.title}
-        </Txt>
-        <Txt tone="muted" className="mt-0.5 text-xs" numberOfLines={1}>
-          {shortDate(t.date)} · {t.category}
-          {card ? ` · ${card.nome}` : ""}
-        </Txt>
-      </View>
-      <View className="items-end">
-        <Txt w="semibold" tone="expense">
-          {brl(t.amount)}
-        </Txt>
-        <View className="mt-1">
-          <Avatar who={t.payer} size={18} />
+    <View className={`mb-2 rounded-card p-3 ${aberto ? "bg-surface-2" : "bg-surface"}`}>
+      <Pressable onPress={onPress} disabled={!onPress} className="flex-row items-center">
+        <CategoryIcon category={t.category} />
+        <View className="ml-3 mr-2 flex-1">
+          <Txt w="semibold" numberOfLines={1}>
+            {t.title}
+          </Txt>
+          <Txt tone="muted" className="mt-0.5 text-xs" numberOfLines={1}>
+            {shortDate(t.date)} · {t.category}
+            {card ? ` · ${card.nome}` : " · sem cartão"}
+          </Txt>
         </View>
-      </View>
+        <View className="items-end">
+          <Txt w="semibold" tone="expense">
+            {brl(t.amount)}
+          </Txt>
+          <View className="mt-1 flex-row items-center gap-1">
+            {card ? <SeloCartao card={card} size={18} /> : null}
+            <Avatar who={t.payer} size={18} />
+          </View>
+        </View>
+      </Pressable>
+      {aberto && children ? <View className="mt-3">{children}</View> : null}
     </View>
   );
 }

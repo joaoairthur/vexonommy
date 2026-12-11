@@ -6,8 +6,8 @@ const REGRAS: [RegExp, Category][] = [
   [/posto|shell|ipiranga|petrobras|br mania|combust|gasolina|ale comb/i, "Combustível"],
   [/supermerc|mercado|carrefour|p[aã]o de a[cç]ucar|assa[ií]|atacad|extra |hortifruti|sams club|dia brasil|zaffari|savegnago|condor|oba /i, "Supermercado"],
   [/uber|99app|99 pop|99\*|cabify|taxi|t[aá]xi|metr[oô]|sptrans|bilhete|estapar|sem parar|veloe|conectcar/i, "Transporte"],
-  [/farm[aá]cia|drogasil|droga ?raia|pague menos|panvel|drogaria|ultrafarma/i, "Farmácia"],
-  [/netflix|spotify|amazon prime|prime video|disney|hbo|max\.com|youtube|apple\.com|icloud|google \*|deezer|globoplay|paramount|chatgpt|openai|claude/i, "Assinaturas"],
+  [/farm[aá]cia|drogasil|droga ?raia|\braia\b|pague menos|panvel|drogaria|ultrafarma|s[aã]o jo[aã]o farm|nissei/i, "Farmácia"],
+  [/netflix|spotify|amazon prime|prime video|disney|hbo|max\.com|youtube|apple\.com|icloud|google \*|deezer|globoplay|paramount|chatgpt|openai|claude|melimais|meli\+|meli plus|nubank vida|smart ?fit|academia|totalpass|gympass|wellhub/i, "Assinaturas"],
   [/restaurante|lanchonete|lanches|pizza|burger|mc ?donald|outback|habib|bk |subway|padaria|caf[eé]|bar |churrasc|sushi|starbucks/i, "Restaurante"],
   [/amazon|mercado ?livre|mercadolivre|shopee|magalu|magazine|aliexpress|shein|americanas|casas bahia|renner|riachuelo|c&a|zara/i, "Compras"],
   [/pet|cobasi|veterin/i, "Pets"],
@@ -15,7 +15,8 @@ const REGRAS: [RegExp, Category][] = [
   [/aluguel|condom[ií]nio|imobili/i, "Moradia"],
   [/enel|light |cemig|copel|sabesp|energia|[aá]gua|vivo|claro|tim |oi |internet|net servi/i, "Contas"],
   [/financiamento|ve[ií]culo|seguro auto|ipva|detran|oficina|autope[cç]/i, "Veículo"],
-  [/leroy|tok ?stok|camicado|etna|madeira ?madeira|telhanorte/i, "Casa"],
+  [/leroy|tok ?stok|camicado|etna|madeira ?madeira|telhanorte|do lar\b|utilidades|casa e constru|havan|lojas mel|cama mesa/i, "Casa"],
+  [/^mp \*|mercadopago|pag\*|pagseguro|sumup|stone|cielo/i, "Compras"],
 ];
 
 export function sugerirCategoria(descricao: string): Category {

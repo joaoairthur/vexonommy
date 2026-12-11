@@ -59,8 +59,13 @@ export const CATEGORY_COLOR: Record<Category, string> = {
 export interface Card {
   id: string;
   nome: string;
+  /** últimos 4 dígitos (pode ficar vazio) */
   final: string;
   owner: Who;
+  /** id do banco em lib/bancos.ts */
+  banco?: string | null;
+  /** imagem do cartão enviada pela pessoa (data URL) */
+  logo?: string | null;
 }
 
 export interface Transaction {

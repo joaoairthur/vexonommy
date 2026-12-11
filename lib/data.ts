@@ -5,8 +5,8 @@ import type { Aporte, Bill, Card, Category, Transaction, Who } from "./types";
 export const DEMO_NOMES: Record<Who, string> = { eu: "João Arthur", esposa: "Amanda" };
 
 export const DEMO_CARDS: Card[] = [
-  { id: "nubank", nome: "Nubank", final: "5894", owner: "eu" },
-  { id: "itau", nome: "Itaú", final: "1120", owner: "esposa" },
+  { id: "nubank", nome: "Nubank", final: "5894", owner: "eu", banco: "nubank" },
+  { id: "picpay", nome: "PicPay", final: "1120", owner: "esposa", banco: "picpay" },
 ];
 
 export const DEMO_BILLS: Bill[] = [
@@ -69,7 +69,7 @@ function gerarDemo(): Transaction[] {
         amount: Math.round(amount * fator * 100) / 100,
         payer,
         date: `${m}-${dia}`,
-        card: payer === "eu" ? "nubank" : "itau",
+        card: payer === "eu" ? "nubank" : "picpay",
       });
     });
   });
