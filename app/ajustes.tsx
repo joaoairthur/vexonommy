@@ -1,9 +1,9 @@
-import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
-import { Copy, LogOut, Plus, Trash2, X } from "lucide-react-native";
+import { LogOut, Plus, Trash2, X } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, Share, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { CategoryIcon } from "../components/CategoryIcon";
+import { ConviteCard } from "../components/ConviteCard";
 import { Button, Field } from "../components/form";
 import { Screen } from "../components/Screen";
 import { Avatar, Card, Chip, SectionHeader, Txt } from "../components/ui";
@@ -101,15 +101,7 @@ export default function Ajustes() {
   const { user, signOut, mode } = useAuth();
   const s = useStore();
   const [form, setForm] = useState<"cartao" | "conta" | null>(null);
-  const [copiado, setCopiado] = useState(false);
   const { theme } = useTheme();
-
-  async function copiar() {
-    if (!s.inviteCode) return;
-    await Clipboard.setStringAsync(s.inviteCode);
-    setCopiado(true);
-    setTimeout(() => setCopiado(false), 1500);
-  }
 
   return (
     <Screen>
@@ -136,38 +128,16 @@ export default function Ajustes() {
         </View>
       </Card>
 
-      <SectionHeader title="Convidar para o espaço" />
-      <Card>
-        <Txt tone="muted" className="text-sm">
-          {s.parceiroAtivo
-            ? `${s.nomes.eu} e ${s.nomes.esposa} já estão conectados.`
-            : "Envie este código. A pessoa entra com a conta Google dela e digita o código para ver tudo junto com você."}
-        </Txt>
-        <View className="mt-3 flex-row items-center">
-          <Txt w="bold" className="flex-1 text-3xl tracking-[6px]">
-            {s.inviteCode ?? "------"}
+      <SectionHeader title={s.parceiroAtivo ? "Seu espaço" : "Convidar para o espaço"} />
+      {s.parceiroAtivo ? (
+        <Card>
+          <Txt tone="muted" className="text-sm">
+            {s.nomes.eu} e {s.nomes.esposa} já estão conectados neste espaço.
           </Txt>
-          <Pressable onPress={copiar} className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-surface-2">
-            <Copy size={18} color={theme.ink} />
-          </Pressable>
-          <Pressable
-            onPress={() =>
-              s.inviteCode &&
-              Share.share({ message: `Entre no meu espaço no vexonommy com o código ${s.inviteCode}` })
-            }
-            className="rounded-full bg-primary px-4 py-3"
-          >
-            <Txt w="semibold" tone="onPrimary" className="text-sm">
-              Enviar
-            </Txt>
-          </Pressable>
-        </View>
-        {copiado ? (
-          <Txt tone="income" className="mt-2 text-xs">
-            Código copiado
-          </Txt>
-        ) : null}
-      </Card>
+        </Card>
+      ) : (
+        <ConviteCard />
+      )}
 
       <SectionHeader
         title="Cartões"

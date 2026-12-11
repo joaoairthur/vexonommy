@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ScanLine, Settings } from "lucide-react-native";
 import { Image, Pressable, View } from "react-native";
+import { ConviteCard } from "../../components/ConviteCard";
 import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { Screen } from "../../components/Screen";
 import { BillRow, TxRow } from "../../components/rows";
@@ -44,10 +45,16 @@ export default function Inicio() {
           <Txt tone="muted" className="text-xs">
             {s.parceiroAtivo
               ? `Você e ${s.nomes[s.me === "eu" ? "esposa" : "eu"]}`
-              : "Convide alguém em Ajustes para dividir o espaço"}
+              : "Esperando a segunda pessoa entrar no espaço"}
           </Txt>
         </View>
       </View>
+
+      {!s.parceiroAtivo ? (
+        <View className="mb-4">
+          <ConviteCard destaque />
+        </View>
+      ) : null}
 
       <LinearGradient colors={theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
         <MonthSwitcher />

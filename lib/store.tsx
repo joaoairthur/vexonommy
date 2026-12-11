@@ -40,6 +40,8 @@ interface Store {
   inviteCode: string | null;
   createCouple: () => Promise<string | null>;
   joinCouple: (code: string) => Promise<string | null>;
+  /** recarrega tudo do banco */
+  refresh: () => Promise<void>;
   /** quem é o usuário logado dentro do casal */
   me: Who;
   nomes: Record<Who, string>;
@@ -310,6 +312,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       despesas,
       reserva,
 
+      refresh: async () => {
+        await reload();
+      },
       createCouple: async () => {
         if (!sb || !user) return "Login necessário";
         const { error } = await sb.rpc("create_couple", { p_display_name: user.nome });

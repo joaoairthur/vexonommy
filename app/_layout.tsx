@@ -12,6 +12,10 @@ import { useEffect } from "react";
 import { ActivityIndicator, Image, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "../lib/auth";
+import { capturarConviteDaUrl } from "../lib/convite";
+
+// guarda o código do link de convite antes do login com o Google
+capturarConviteDaUrl();
 import { StoreProvider, useStore } from "../lib/store";
 import { ThemeProvider } from "../lib/theme";
 

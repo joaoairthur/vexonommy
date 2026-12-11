@@ -141,3 +141,16 @@ revoke execute on function public.my_couple() from public, anon;
 grant execute on function public.create_couple(text) to authenticated;
 grant execute on function public.join_couple(text, text) to authenticated;
 grant execute on function public.my_couple() to authenticated;
+
+-- ---------- Permissões das tabelas ----------
+-- Projetos novos do Supabase não liberam as tabelas sozinhos para a API.
+-- Visitantes sem login não usam nada; usuários logados só o que o app usa
+-- (as políticas de RLS acima limitam cada um ao próprio espaço).
+revoke all on public.couples, public.members, public.cards, public.transactions,
+  public.bills, public.bill_payments, public.reserve_contributions from anon;
+revoke truncate, references, trigger on public.couples, public.members, public.cards, public.transactions,
+  public.bills, public.bill_payments, public.reserve_contributions from authenticated;
+grant select, update on public.couples to authenticated;
+grant select on public.members to authenticated;
+grant select, insert, update, delete on public.cards, public.transactions, public.bills,
+  public.bill_payments, public.reserve_contributions to authenticated;
