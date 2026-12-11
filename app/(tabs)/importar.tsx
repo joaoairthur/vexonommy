@@ -291,6 +291,7 @@ export default function Importar() {
                 </Txt>
               </View>
               <Pressable
+        accessibilityRole="button"
                 onPress={() => (setArquivos((p) => p.filter((x) => x.id !== a.id)), setRascunho(null))}
                 accessibilityLabel={`Remover ${a.nome}`}
                 className="p-2"
@@ -306,6 +307,7 @@ export default function Importar() {
               <View className="flex-row gap-2">
                 {!card && a.banco ? (
                   <Pressable
+        accessibilityRole="button"
                     onPress={() => criarCartao(a)}
                     disabled={criando === a.id}
                     className="flex-row items-center rounded-full border border-dashed border-primary py-1.5 pl-1.5 pr-3"
@@ -324,19 +326,23 @@ export default function Importar() {
                 ) : null}
                 {cards.map((c) => (
                   <Pressable
+        accessibilityRole="button"
                     key={c.id}
+                    accessibilityState={{ selected: a.cardId === c.id }}
+                    accessibilityLabel={a.cardId === c.id ? `${c.nome}, selecionado` : c.nome}
                     onPress={() => (mudarArquivo(a.id, { cardId: c.id }), setRascunho(null))}
                     className={`flex-row items-center rounded-full py-1.5 pl-1.5 pr-3 ${a.cardId === c.id ? "bg-primary" : "bg-surface-2"}`}
                   >
                     <SeloCartao card={c} size={22} />
-                    <Txt w="semibold" className="ml-1.5 text-xs">
+                    <Txt w="semibold" tone={a.cardId === c.id ? "onPrimary" : "ink"} className="ml-1.5 text-xs">
                       {c.nome}
                       {c.final ? ` ${c.final}` : ""}
                     </Txt>
                   </Pressable>
                 ))}
                 {!cards.length && !a.banco ? (
-                  <Pressable onPress={() => router.push("/ajustes")} className="rounded-full bg-surface-2 px-3 py-2">
+                  <Pressable
+        accessibilityRole="button" onPress={() => router.push("/ajustes")} className="rounded-full bg-surface-2 px-3 py-2">
                     <Txt tone="primary" w="semibold" className="text-xs">
                       + Cadastrar cartão
                     </Txt>
@@ -384,12 +390,14 @@ export default function Importar() {
           {rascunho.map((d) => {
             const card = cards.find((c) => c.id === d.card);
             return (
-              <View key={d.id} className={`mb-2 rounded-card bg-surface p-3 ${d.selected ? "" : "opacity-60"}`}>
+              <View key={d.id} className={`mb-2 rounded-card bg-surface p-3 ${d.selected ? "" : "opacity-80"}`}>
                 <View className="flex-row items-center">
                   <Pressable
                     onPress={() => atualizar(d.id, { selected: !d.selected })}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: d.selected }}
+                    aria-checked={d.selected}
+                    accessibilityLabel={`Incluir ${d.title}`}
                     className={`h-6 w-6 items-center justify-center rounded-full ${d.selected ? "bg-primary" : "bg-surface-2"}`}
                   >
                     {d.selected ? <Check size={14} color="#fff" /> : null}
@@ -401,7 +409,8 @@ export default function Importar() {
                     <Txt w="semibold" numberOfLines={1}>
                       {d.title}
                     </Txt>
-                    <Pressable onPress={() => setEditando(editando === d.id ? null : d.id)}>
+                    <Pressable
+        accessibilityRole="button" onPress={() => setEditando(editando === d.id ? null : d.id)}>
                       <Txt tone="primary" className="mt-0.5 text-xs" numberOfLines={1}>
                         {shortDate(d.date)} · {d.category} ▾{d.duplicado ? "  · já importado" : ""}
                       </Txt>

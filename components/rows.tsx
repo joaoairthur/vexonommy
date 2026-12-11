@@ -25,7 +25,8 @@ export function TxRow({
   const card = cardById(t.card);
   return (
     <View className={`mb-2 rounded-card p-3 ${aberto ? "bg-surface-2" : "bg-surface"}`}>
-      <Pressable onPress={onPress} disabled={!onPress} className="flex-row items-center">
+      <Pressable
+        accessibilityRole="button" onPress={onPress} disabled={!onPress} className="flex-row items-center">
         <CategoryIcon category={t.category} />
         <View className="ml-3 mr-2 flex-1">
           <Txt w="semibold" numberOfLines={1}>
@@ -64,6 +65,7 @@ export function BillRow({ b }: { b: BillView }) {
       onPress={() => togglePaid(b.id)}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: b.paid }}
+      aria-checked={b.paid}
       className="mb-2 flex-row items-center rounded-card bg-surface p-3"
     >
       <CategoryIcon category={b.category} />

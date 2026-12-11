@@ -12,7 +12,7 @@ export function PessoaFilter({ value, onChange }: { value: Pessoa; onChange: (p:
     { key: "esposa", label: nomes.esposa },
   ];
   return (
-    <View className="flex-row rounded-full bg-surface p-1">
+    <View className="flex-row rounded-full bg-surface p-1" accessibilityRole="tablist" accessibilityLabel="Filtrar por pessoa">
       {opcoes.map((o) => {
         const ativo = value === o.key;
         return (
@@ -21,6 +21,7 @@ export function PessoaFilter({ value, onChange }: { value: Pessoa; onChange: (p:
             onPress={() => onChange(o.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: ativo }}
+            aria-selected={ativo}
             className={`flex-1 flex-row items-center justify-center rounded-full py-2.5 ${ativo ? "bg-primary" : ""}`}
           >
             {o.key !== "casal" ? <Avatar who={o.key} size={18} /> : null}

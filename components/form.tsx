@@ -10,6 +10,7 @@ export function Field({ label, ...rest }: TextInputProps & { label: string }) {
         {label}
       </Txt>
       <TextInput
+        accessibilityLabel={label}
         placeholderTextColor={theme.muted}
         className="rounded-2xl bg-surface-2 px-4 py-3.5 font-inter text-base text-ink"
         {...rest}

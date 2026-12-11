@@ -30,6 +30,7 @@ export default function Inicio() {
           vexonommy
         </Txt>
         <Pressable
+        accessibilityRole="button"
           onPress={() => router.push("/ajustes")}
           accessibilityLabel="Ajustes"
           className="h-11 w-11 items-center justify-center rounded-full bg-surface"
@@ -153,7 +154,8 @@ export default function Inicio() {
           <Txt tone="muted" className="mt-1 text-sm">
             Em Ajustes você adiciona os cartões de cada um e contas como aluguel, luz e financiamento.
           </Txt>
-          <Pressable onPress={() => router.push("/ajustes")} className="mt-3">
+          <Pressable
+        accessibilityRole="button" onPress={() => router.push("/ajustes")} className="mt-3">
             <Txt w="semibold" tone="primary">
               Abrir Ajustes
             </Txt>

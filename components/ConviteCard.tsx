@@ -10,7 +10,7 @@ import { useTheme } from "../lib/theme";
 import { Txt } from "./ui";
 
 /** Cartão com código e link de convite para a segunda pessoa do espaço. */
-export function ConviteCard({ destaque = false }: { destaque?: boolean }) {
+export function ConviteCard({ destaque: _destaque = false }: { destaque?: boolean }) {
   const { theme } = useTheme();
   const { user } = useAuth();
   const { inviteCode } = useStore();
@@ -38,13 +38,13 @@ export function ConviteCard({ destaque = false }: { destaque?: boolean }) {
       <Txt w="semibold" tone="onPrimary" className="text-lg">
         Convide quem vai dividir com você
       </Txt>
-      <Txt tone="onPrimary" className="mt-1 text-sm opacity-80">
+      <Txt tone="onPrimary" className="mt-1 text-sm opacity-95">
         Mande o link. A pessoa entra com a conta Google dela e já cai no seu espaço.
       </Txt>
 
       <View className="mt-4 flex-row items-center rounded-2xl bg-black/30 px-4 py-3">
         <View className="flex-1">
-          <Txt tone="onPrimary" className="text-[11px] opacity-70">
+          <Txt tone="onPrimary" className="text-[11px] opacity-95">
             Código do espaço
           </Txt>
           <Txt w="bold" tone="onPrimary" className="text-2xl tracking-[6px]">
@@ -52,6 +52,7 @@ export function ConviteCard({ destaque = false }: { destaque?: boolean }) {
           </Txt>
         </View>
         <Pressable
+        accessibilityRole="button"
           onPress={copiarCodigo}
           accessibilityLabel="Copiar código"
           className="h-11 w-11 items-center justify-center rounded-full bg-white/15"
@@ -65,13 +66,13 @@ export function ConviteCard({ destaque = false }: { destaque?: boolean }) {
         accessibilityRole="button"
         className="mt-3 flex-row items-center justify-center rounded-full bg-white py-3.5"
       >
-        <Send size={18} color={theme.bg} />
+        <Send size={18} color="#16141F" />
         <Txt w="semibold" tone="dark" className="ml-2">
           Enviar link de convite
         </Txt>
       </Pressable>
 
-      <Txt tone="onPrimary" className="mt-2 text-center text-[11px] opacity-60" numberOfLines={1}>
+      <Txt tone="onPrimary" className="mt-2 text-center text-[11px] opacity-95" numberOfLines={1}>
         {linkConvite(inviteCode)}
       </Txt>
 
@@ -86,10 +87,10 @@ export function ConviteCard({ destaque = false }: { destaque?: boolean }) {
     </>
   );
 
-  if (!destaque) return <View className="rounded-card bg-surface p-4">{conteudo}</View>;
   return (
     <LinearGradient
       colors={[theme.hero[0], theme.hero[1]]}
+      // texto branco sempre sobre o degradê: contraste garantido no modo claro e no escuro
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={{ borderRadius: 28, padding: 18 }}

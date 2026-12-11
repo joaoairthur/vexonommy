@@ -29,8 +29,11 @@ export interface Theme {
   claro?: boolean;
 }
 
+/** "126 34 206" -> "#7E22CE" (hex aceita sufixo de transparência, ex. #7E22CE33) */
+const hex = (rgb: string) => "#" + rgb.split(" ").map((n) => Number(n).toString(16).padStart(2, "0")).join("").toUpperCase();
+
 /** Versão clara de uma paleta: fundos claros, texto escuro, cores mais fortes para manter contraste ≥ 4,5:1. */
-function versaoClara(t: Theme, primarioTexto: string, eu: string, esposa: string): Theme {
+function versaoClara(t: Theme, primario: string, primarioTexto: string, eu: string, esposa: string): Theme {
   return {
     ...t,
     claro: true,
@@ -42,18 +45,20 @@ function versaoClara(t: Theme, primarioTexto: string, eu: string, esposa: string
       "--line": "221 218 231",
       "--ink": "22 20 31",
       "--muted": "92 88 110",
+      "--primary": primario,
       "--primary-soft": primarioTexto,
       "--income": "21 128 61",
       "--expense": "190 18 60",
       "--eu": eu,
       "--esposa": esposa,
     },
+    primary: hex(primario),
     ink: "#16141F",
     muted: "#5C586E",
     bg: "#F6F5FA",
     surface: "#FFFFFF",
-    soft: `rgb(${primarioTexto.split(" ").join(",")})`,
-    pessoa: { eu: `rgb(${eu.split(" ").join(",")})`, esposa: `rgb(${esposa.split(" ").join(",")})` },
+    soft: hex(primarioTexto),
+    pessoa: { eu: hex(eu), esposa: hex(esposa) },
   };
 }
 
@@ -65,7 +70,7 @@ export const themes: Record<ThemeName, Theme> = {
       "--surface": "19 18 25",
       "--surface-2": "31 29 41",
       "--line": "48 45 62",
-      "--primary": "168 85 247",
+      "--primary": "147 51 234",
       "--primary-soft": "201 155 255",
       "--primary-deep": "88 28 135",
       "--ink": "255 255 255",
@@ -75,8 +80,8 @@ export const themes: Record<ThemeName, Theme> = {
       "--eu": "181 123 255",
       "--esposa": "255 154 77",
     },
-    hero: ["#7C3AED", "#C2259B", "#F2711C"],
-    primary: "#A855F7",
+    hero: ["#7C3AED", "#B0228C", "#C2410C"],
+    primary: "#9333EA",
     accent: "#FF8A3D",
     ink: "#FFFFFF",
     muted: "#9894AA",
@@ -102,7 +107,7 @@ export const themes: Record<ThemeName, Theme> = {
       "--eu": "167 139 250",
       "--esposa": "244 114 182",
     },
-    hero: ["#A78BFA", "#7C3AED", "#4C1D95"],
+    hero: ["#7C3AED", "#6D28D9", "#4C1D95"],
     primary: "#7C3AED",
     accent: "#F472B6",
     ink: "#FFFFFF",
@@ -115,8 +120,8 @@ export const themes: Record<ThemeName, Theme> = {
 };
 
 const claros: Record<ThemeName, Theme> = {
-  neon: versaoClara(themes.neon, "126 34 206", "126 34 206", "194 65 12"),
-  violeta: versaoClara(themes.violeta, "91 33 182", "91 33 182", "190 24 93"),
+  neon: versaoClara(themes.neon, "126 34 206", "126 34 206", "126 34 206", "194 65 12"),
+  violeta: versaoClara(themes.violeta, "109 40 217", "91 33 182", "91 33 182", "190 24 93"),
 };
 
 const CHAVE = "vexonommy:tema";

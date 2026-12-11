@@ -95,6 +95,7 @@ export default function Graficos() {
           const ativo = sel === c.category;
           return (
             <Pressable
+        accessibilityRole="button"
               key={c.category}
               onPress={() => setSel(ativo ? null : c.category)}
               className={`mb-2 flex-row items-center rounded-card p-3 ${ativo ? "bg-surface-2" : "bg-surface"}`}

@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Pressable, Text, TextProps, View } from "react-native";
+import { useTheme } from "../lib/theme";
 import { useStore } from "../lib/store";
 import type { Who } from "../lib/types";
 
@@ -33,12 +34,14 @@ export function Txt({ w = "regular", tone = "ink", className = "", ...rest }: Tx
 
 export function Avatar({ who, size = 44 }: { who: Who; size?: number }) {
   const { nomes } = useStore();
+  const { claro } = useTheme();
   return (
     <View
       className={`items-center justify-center rounded-full ${who === "eu" ? "bg-eu" : "bg-esposa"}`}
       style={{ width: size, height: size }}
     >
-      <Txt w="bold" tone="dark" style={{ fontSize: size * 0.42 }}>
+      {/* claro: cores da pessoa são escuras -> letra branca; escuro: cores vivas -> letra escura */}
+      <Txt w="bold" tone={claro ? "onPrimary" : "dark"} style={{ fontSize: size * 0.42 }}>
         {(nomes[who] || "?").charAt(0).toUpperCase()}
       </Txt>
     </View>
@@ -58,6 +61,8 @@ export function Chip({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={active ? `${label}, selecionado` : label}
+      accessibilityState={{ selected: !!active }}
       className={`rounded-full px-4 py-2 ${active ? "bg-primary" : "bg-surface-2"}`}
     >
       <Txt w="semibold" tone={active ? "onPrimary" : "muted"} className="text-xs">

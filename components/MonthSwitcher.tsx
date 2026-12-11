@@ -12,13 +12,15 @@ export function MonthSwitcher({ onDark = true }: { onDark?: boolean }) {
   const btn = `h-10 w-10 items-center justify-center rounded-full ${onDark ? "bg-white/15" : "bg-surface-2"}`;
   return (
     <View className="flex-row items-center justify-between">
-      <Pressable accessibilityLabel="Mês anterior" onPress={() => setMonth(shiftMonth(month, -1))} className={btn}>
+      <Pressable
+        accessibilityRole="button" accessibilityLabel="Mês anterior" onPress={() => setMonth(shiftMonth(month, -1))} className={btn}>
         <ChevronLeft size={20} color={cor} />
       </Pressable>
       <Txt w="semibold" tone={onDark ? "onPrimary" : "ink"} className="text-base">
         {monthLabel(month)}
       </Txt>
-      <Pressable accessibilityLabel="Próximo mês" onPress={() => setMonth(shiftMonth(month, 1))} className={btn}>
+      <Pressable
+        accessibilityRole="button" accessibilityLabel="Próximo mês" onPress={() => setMonth(shiftMonth(month, 1))} className={btn}>
         <ChevronRight size={20} color={cor} />
       </Pressable>
     </View>

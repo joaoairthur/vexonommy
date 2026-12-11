@@ -69,13 +69,15 @@ function EditorCartao({ card, onDone }: { card?: Cartao; onDone: () => void }) {
       <View className="mb-3 flex-row flex-wrap gap-2">
         {BANCOS.map((x) => (
           <Pressable
+        accessibilityRole="button"
             key={x.id}
             onPress={() => setBanco(x.id)}
-            accessibilityLabel={x.nome}
+            accessibilityLabel={banco === x.id ? `${x.nome}, selecionado` : x.nome}
+            accessibilityState={{ selected: banco === x.id }}
             className={`flex-row items-center rounded-full py-1.5 pl-1.5 pr-3 ${banco === x.id ? "bg-primary" : "bg-surface-2"}`}
           >
             <SeloCartao banco={x} size={22} />
-            <Txt w="medium" className="ml-1.5 text-xs">
+            <Txt w="medium" tone={banco === x.id ? "onPrimary" : "ink"} className="ml-1.5 text-xs">
               {x.nome}
             </Txt>
           </Pressable>
@@ -106,6 +108,7 @@ function EditorCartao({ card, onDone }: { card?: Cartao; onDone: () => void }) {
       <View className="mb-4 flex-row items-center gap-3">
         <SeloCartao card={previa} size={44} />
         <Pressable
+        accessibilityRole="button"
           onPress={async () => {
             const l = await escolherLogo();
             if (l) setLogo(l);
@@ -118,7 +121,8 @@ function EditorCartao({ card, onDone }: { card?: Cartao; onDone: () => void }) {
           </Txt>
         </Pressable>
         {logo ? (
-          <Pressable onPress={() => setLogo(null)} className="px-2 py-2.5">
+          <Pressable
+        accessibilityRole="button" onPress={() => setLogo(null)} className="px-2 py-2.5">
             <Txt tone="muted" className="text-sm">
               Remover
             </Txt>
@@ -204,6 +208,7 @@ export default function Ajustes() {
           Ajustes
         </Txt>
         <Pressable
+        accessibilityRole="button"
           onPress={() => router.back()}
           accessibilityLabel="Fechar"
           className="h-10 w-10 items-center justify-center rounded-full bg-surface"
@@ -243,10 +248,12 @@ export default function Ajustes() {
         editando === c.id ? (
           <EditorCartao key={c.id} card={c} onDone={() => setEditando(null)} />
         ) : (
+          <View key={c.id} className="mb-2 flex-row items-center rounded-card bg-surface p-3">
           <Pressable
-            key={c.id}
+            accessibilityRole="button"
+            accessibilityLabel={`Editar ${c.nome}`}
             onPress={() => setEditando(c.id)}
-            className="mb-2 flex-row items-center rounded-card bg-surface p-3"
+            className="flex-1 flex-row items-center"
           >
             <SeloCartao card={c} size={40} />
             <View className="ml-3 flex-1">
@@ -258,10 +265,12 @@ export default function Ajustes() {
                 Cartão de {s.nomes[c.owner]} · toque para editar
               </Txt>
             </View>
-            <Pressable onPress={() => s.removeCard(c.id)} accessibilityLabel={`Remover ${c.nome}`} className="p-2">
+          </Pressable>
+            <Pressable
+        accessibilityRole="button" onPress={() => s.removeCard(c.id)} accessibilityLabel={`Remover ${c.nome}`} className="p-2">
               <Trash2 size={18} color={theme.muted} />
             </Pressable>
-          </Pressable>
+          </View>
         ),
       )}
 
@@ -280,13 +289,15 @@ export default function Ajustes() {
               {brl(b.amount)} · dia {b.dueDay} · {s.nomes[b.payer]}
             </Txt>
           </View>
-          <Pressable onPress={() => s.removeBill(b.id)} accessibilityLabel={`Remover ${b.nome}`} className="p-2">
+          <Pressable
+        accessibilityRole="button" onPress={() => s.removeBill(b.id)} accessibilityLabel={`Remover ${b.nome}`} className="p-2">
             <Trash2 size={18} color={theme.muted} />
           </Pressable>
         </View>
       ))}
       {s.bills.length === 0 && form !== "conta" ? (
-        <Pressable onPress={() => setForm("conta")} className="flex-row items-center rounded-card bg-surface p-4">
+        <Pressable
+        accessibilityRole="button" onPress={() => setForm("conta")} className="flex-row items-center rounded-card bg-surface p-4">
           <Plus size={18} color={theme.soft} />
           <Txt tone="primary" className="ml-2">
             Adicione aluguel, luz, financiamento...
@@ -337,6 +348,7 @@ export default function Ajustes() {
                 onPress={() => setModo(m)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: ativo, checked: ativo }}
+                aria-checked={ativo}
                 className={`flex-1 flex-row items-center justify-center rounded-full py-2.5 ${ativo ? "bg-primary" : ""}`}
               >
                 <Icone size={15} color={ativo ? "#fff" : theme.ink} strokeWidth={ativo ? 2.5 : 1.8} />

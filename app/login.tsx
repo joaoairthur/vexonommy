@@ -103,7 +103,8 @@ export default function Login() {
             <Button label="Ver como Amanda" variant="ghost" onPress={() => signInDemo("esposa")} />
           </>
         ) : (
-          <Pressable onPress={() => setDemo(true)} className="mt-4 items-center py-2">
+          <Pressable
+        accessibilityRole="button" onPress={() => setDemo(true)} className="mt-4 items-center py-2">
             <Txt tone="muted" className="text-sm">
               Só quero conhecer · <Txt tone="primary" className="text-sm">ver demonstração</Txt>
             </Txt>

@@ -35,6 +35,7 @@ export function Divisao({ valor, total, onChange }: { valor: number; total: numb
             onPress={() => mudar(v)}
             accessibilityRole="button"
             accessibilityState={{ selected: valor === v }}
+            accessibilityLabel={valor === v ? `${rotulo}, selecionado` : rotulo}
             className={`rounded-full px-3 py-1.5 ${valor === v ? "bg-primary" : "bg-surface"}`}
           >
             <Txt w="semibold" tone={valor === v ? "onPrimary" : "muted"} className="text-xs">
@@ -46,6 +47,7 @@ export function Divisao({ valor, total, onChange }: { valor: number; total: numb
 
       <View className="mt-3 flex-row items-center rounded-2xl bg-surface p-2">
         <Pressable
+        accessibilityRole="button"
           onPress={() => mudar(valor - 5)}
           accessibilityLabel={`Menos para ${nomes.eu}`}
           className="h-9 w-9 items-center justify-center rounded-full bg-surface-2"
@@ -68,6 +70,7 @@ export function Divisao({ valor, total, onChange }: { valor: number; total: numb
           </View>
         </View>
         <Pressable
+        accessibilityRole="button"
           onPress={() => mudar(valor + 5)}
           accessibilityLabel={`Mais para ${nomes.eu}`}
           className="h-9 w-9 items-center justify-center rounded-full bg-surface-2"

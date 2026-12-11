@@ -1,3 +1,4 @@
+import { clarear, textoLegivel } from "../lib/contraste";
 import { useTheme } from "../lib/theme";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image, Pressable, View } from "react-native";
@@ -41,6 +42,8 @@ export function SeloCartao({
     );
   }
   const sigla = card && b.id === "outro" ? card.nome.slice(0, 2).toUpperCase() : b.sigla;
+  // a cor do texto é escolhida pelo contraste com o fundo real (cor do banco, ou o vidro claro sobre o degradê)
+  const tinta = sobreCor ? textoLegivel(clarear(b.cor, 0.2), clarear(b.cor2, 0.2)) : textoLegivel(b.cor);
   return (
     <View
       accessibilityLabel={card?.nome ?? b.nome}
@@ -50,12 +53,12 @@ export function SeloCartao({
         borderRadius: raio,
         backgroundColor: sobreCor ? "rgba(255,255,255,0.2)" : b.cor,
         borderWidth: sobreCor ? 1 : 0,
-        borderColor: "rgba(255,255,255,0.35)",
+        borderColor: tinta === "#FFFFFF" ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.25)",
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <Txt w="bold" style={{ color: b.tinta, fontSize: size * (sigla.length > 2 ? 0.3 : 0.4) }}>
+      <Txt w="bold" style={{ color: tinta, fontSize: size * (sigla.length > 2 ? 0.3 : 0.4) }}>
         {sigla}
       </Txt>
     </View>
@@ -80,6 +83,8 @@ export function CartaoTile({
 }) {
   const { nomes } = useStore();
   const { theme } = useTheme();
+  const b0 = bancoDoCartao(card);
+  const tintaTile = textoLegivel(b0.cor, b0.cor2);
   const b = bancoDoCartao(card);
   return (
     <Pressable
@@ -102,19 +107,19 @@ export function CartaoTile({
       >
         <View className="flex-row items-center">
           <SeloCartao card={card} banco={b} size={32} sobreCor />
-          <Txt w="semibold" className="ml-2 flex-1" style={{ color: b.tinta }} numberOfLines={1}>
+          <Txt w="semibold" className="ml-2 flex-1" style={{ color: tintaTile }} numberOfLines={1}>
             {card.nome}
           </Txt>
         </View>
         <View className="flex-1" />
-        <Txt w="bold" className="text-xl" style={{ color: b.tinta }} numberOfLines={1} adjustsFontSizeToFit>
+        <Txt w="bold" className="text-xl" style={{ color: tintaTile }} numberOfLines={1} adjustsFontSizeToFit>
           {brl(total)}
         </Txt>
         <View className="mt-1 flex-row items-center justify-between">
-          <Txt className="mr-2 flex-1 text-[11px]" style={{ color: b.tinta, opacity: 0.8 }} numberOfLines={1}>
+          <Txt className="mr-2 flex-1 text-[11px]" style={{ color: tintaTile }} numberOfLines={1}>
             {card.final ? `•••• ${card.final}` : "sem final"} · {nomes[card.owner]}
           </Txt>
-          <Txt className="text-[11px]" style={{ color: b.tinta, opacity: 0.8, flexShrink: 0 }}>
+          <Txt className="text-[11px]" style={{ color: tintaTile, flexShrink: 0 }}>
             {count} lanç.
           </Txt>
         </View>

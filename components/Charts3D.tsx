@@ -305,7 +305,14 @@ export function Bars3D({
 
   if (width <= minWidth) return grafico;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      // rolável pelo teclado também (Tab + setas)
+      focusable
+      role="group"
+      accessibilityLabel="Gráfico de barras por mês, role para os lados"
+    >
       {grafico}
     </ScrollView>
   );

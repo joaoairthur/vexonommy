@@ -36,12 +36,15 @@ function AcoesLancamento({ t, onFim }: { t: Transaction; onFim: () => void }) {
         <View className="flex-row gap-2">
           {s.cards.map((c) => (
             <Pressable
+        accessibilityRole="button"
               key={c.id}
+              accessibilityState={{ selected: t.card === c.id }}
+              accessibilityLabel={t.card === c.id ? `${c.nome}, selecionado` : `Mover para ${c.nome}`}
               onPress={() => (s.updateTransactions([t.id], { card: c.id, payer: c.owner }), onFim())}
               className={`flex-row items-center rounded-full py-1.5 pl-1.5 pr-3 ${t.card === c.id ? "bg-primary" : "bg-surface"}`}
             >
               <SeloCartao card={c} size={22} />
-              <Txt w="semibold" className="ml-1.5 text-xs">
+              <Txt w="semibold" tone={t.card === c.id ? "onPrimary" : "ink"} className="ml-1.5 text-xs">
                 {c.nome}
               </Txt>
             </Pressable>
@@ -64,6 +67,7 @@ function AcoesLancamento({ t, onFim }: { t: Transaction; onFim: () => void }) {
         </View>
       </ScrollView>
       <Pressable
+        accessibilityRole="button"
         onPress={() => (confirmar ? (s.deleteTransactions([t.id]), onFim()) : setConfirmar(true))}
         className={`mt-3 flex-row items-center justify-center rounded-full py-2.5 ${confirmar ? "bg-expense" : "bg-surface"}`}
       >
@@ -144,6 +148,7 @@ export default function Gastos() {
               ) : null}
               {cartoes.length === 0 && !sem.length ? (
                 <Pressable
+        accessibilityRole="button"
                   onPress={() => router.push("/ajustes")}
                   className="h-[124px] w-[200px] items-center justify-center rounded-[22px] border-2 border-dashed border-line"
                 >
@@ -164,6 +169,7 @@ export default function Gastos() {
               <View className="flex-row flex-wrap gap-2">
                 {s.cards.map((c) => (
                   <Pressable
+        accessibilityRole="button"
                     key={c.id}
                     onPress={() => {
                       s.updateTransactions(

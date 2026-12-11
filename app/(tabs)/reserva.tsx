@@ -38,12 +38,14 @@ function SaldoManual({ who, atual, onFechar }: { who: Who; atual: number; onFech
         className="rounded-xl bg-surface-2 px-3 py-2.5 font-inter-semibold text-base text-ink"
       />
       <View className="mt-2 flex-row gap-2">
-        <Pressable onPress={onFechar} className="flex-1 items-center rounded-xl bg-surface-2 py-2">
+        <Pressable
+        accessibilityRole="button" onPress={onFechar} className="flex-1 items-center rounded-xl bg-surface-2 py-2">
           <Txt w="semibold" tone="muted" className="text-sm">
             Cancelar
           </Txt>
         </Pressable>
         <Pressable
+        accessibilityRole="button"
           disabled={!Number.isFinite(valor) || valor < 0 || salvando}
           onPress={async () => {
             setSalvando(true);
