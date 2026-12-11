@@ -6,6 +6,7 @@ import { useStore } from "../lib/store";
 import type { BillView, Transaction } from "../lib/types";
 import { SeloCartao } from "./Cartao";
 import { CategoryIcon } from "./CategoryIcon";
+import { textoDivisao } from "./Divisao";
 import { Avatar, Txt } from "./ui";
 
 export function TxRow({
@@ -20,7 +21,7 @@ export function TxRow({
   /** ações mostradas quando o lançamento está aberto */
   children?: ReactNode;
 }) {
-  const { cardById } = useStore();
+  const { cardById, nomes } = useStore();
   const card = cardById(t.card);
   return (
     <View className={`mb-2 rounded-card p-3 ${aberto ? "bg-surface-2" : "bg-surface"}`}>
@@ -34,6 +35,11 @@ export function TxRow({
             {shortDate(t.date)} · {t.category}
             {card ? ` · ${card.nome}` : " · sem cartão"}
           </Txt>
+          {(t.split ?? 50) !== 50 ? (
+            <Txt tone="primary" className="mt-0.5 text-[11px]" numberOfLines={1}>
+              {textoDivisao(t.split ?? 50, nomes)}
+            </Txt>
+          ) : null}
         </View>
         <View className="items-end">
           <Txt w="semibold" tone="expense">

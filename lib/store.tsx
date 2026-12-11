@@ -75,7 +75,7 @@ interface Store {
   addCard: (c: Omit<Card, "id">) => Promise<string | null>;
   updateCard: (id: string, mudanca: Partial<Omit<Card, "id">>) => Promise<void>;
   /** muda campos de lançamentos (cartão, finalidade...) */
-  updateTransactions: (ids: string[], mudanca: Partial<Pick<Transaction, "card" | "category" | "payer">>) => Promise<void>;
+  updateTransactions: (ids: string[], mudanca: Partial<Pick<Transaction, "card" | "category" | "payer" | "split">>) => Promise<void>;
   deleteTransactions: (ids: string[]) => Promise<void>;
   /** lançamentos do mês sem cartão (ex.: importados antes de cadastrar cartões) */
   semCartao: Transaction[];
@@ -83,6 +83,8 @@ interface Store {
   addBill: (b: Omit<Bill, "id">) => Promise<void>;
   removeBill: (id: string) => Promise<void>;
   addAporte: (amount: number, who: Who) => Promise<void>;
+  /** atualiza o saldo guardado por uma pessoa para o valor informado (lança um ajuste com a diferença) */
+  ajustarReserva: (who: Who, novoSaldo: number, nota?: string) => Promise<void>;
   setMeta: (meta: number) => Promise<void>;
 }
 
@@ -193,6 +195,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         category: t.category as Category,
         payer: t.payer as Who,
         card: t.card_id ?? "",
+        split: t.split_eu == null ? 50 : Number(t.split_eu),
       })),
     );
     setBillList(
@@ -212,6 +215,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         date: a.contributed_on,
         amount: Number(a.amount),
         who: a.who as Who,
+        tipo: (a.kind ?? "aporte") as Aporte["tipo"],
+        nota: a.note,
       })),
     );
     setReady(true);
@@ -273,7 +278,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const contasPendentes = bills.filter((b) => !b.paid).reduce((s, b) => s + b.amount, 0);
     const total = totalCartoes + totalContas;
 
-    const diff = (porPessoa.eu - porPessoa.esposa) / 2;
+    // acerto: quanto cada um pagou menos quanto cabe a cada um (compras pela divisão escolhida, contas meio a meio)
+    let devidoEu = 0;
+    for (const t of items) devidoEu += (t.amount * (t.split ?? 50)) / 100;
+    for (const b of bills) devidoEu += b.amount / 2;
+    const diff = porPessoa.eu - devidoEu;
     const acerto =
       Math.abs(diff) < 0.005
         ? null
@@ -370,6 +379,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             amount: t.amount,
             category: t.category,
             occurred_on: t.date,
+            split_eu: t.split ?? 50,
           })),
         );
         await reload();
@@ -406,6 +416,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (m.card !== undefined) row.card_id = m.card || null;
         if (m.category !== undefined) row.category = m.category;
         if (m.payer !== undefined) row.payer = m.payer;
+        if (m.split !== undefined) row.split_eu = m.split;
         await sb.from("transactions").update(row).in("id", ids);
       },
       deleteTransactions: async (ids) => {
@@ -441,6 +452,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return;
         }
         await sb.from("reserve_contributions").insert({ couple_id: coupleId, who, amount });
+        await reload();
+      },
+      ajustarReserva: async (who, novoSaldo, nota) => {
+        const atual = aportes.filter((a) => a.who === who).reduce((x, a) => x + a.amount, 0);
+        const diferenca = Math.round((novoSaldo - atual) * 100) / 100;
+        if (Math.abs(diferenca) < 0.005) return;
+        if (!sb) {
+          setAportes((p) => [{ id: uid(), date: hoje(), amount: diferenca, who, tipo: "ajuste", nota: nota ?? null }, ...p]);
+          return;
+        }
+        await sb
+          .from("reserve_contributions")
+          .insert({ couple_id: coupleId, who, amount: diferenca, kind: "ajuste", note: nota ?? null });
         await reload();
       },
       setMeta: async (m) => {

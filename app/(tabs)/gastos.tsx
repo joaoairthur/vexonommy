@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { CartaoTile, SeloCartao, SemCartaoTile } from "../../components/Cartao";
 import { CategoryIcon } from "../../components/CategoryIcon";
+import { Divisao } from "../../components/Divisao";
 import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { PessoaFilter } from "../../components/PessoaFilter";
 import { Screen } from "../../components/Screen";
@@ -23,6 +24,10 @@ function AcoesLancamento({ t, onFim }: { t: Transaction; onFim: () => void }) {
   return (
     <View>
       <Txt tone="muted" className="mb-1.5 text-[11px]">
+        Divisão desta compra
+      </Txt>
+      <Divisao valor={t.split ?? 50} total={t.amount} onChange={(v) => s.updateTransactions([t.id], { split: v })} />
+      <Txt tone="muted" className="mb-1.5 mt-3 text-[11px]">
         Cartão
       </Txt>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -224,7 +229,7 @@ export default function Gastos() {
             </Txt>
           ) : (
             <Txt tone="muted" className="mt-1 text-center text-[11px]">
-              Toque num lançamento para trocar o cartão, a finalidade ou excluir.
+              Toque numa compra para mudar a divisão, o cartão ou a finalidade, ou para excluir.
             </Txt>
           )}
         </>

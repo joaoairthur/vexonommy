@@ -92,7 +92,7 @@ export default function Inicio() {
 
         <View className="mt-3 rounded-2xl bg-black/25 p-3">
           <Txt tone="onPrimary" className="text-xs opacity-80">
-            Para dividir tudo meio a meio
+            Acerto do mês, pela divisão de cada compra
           </Txt>
           <Txt w="semibold" tone="onPrimary" className="mt-0.5">
             {s.acerto

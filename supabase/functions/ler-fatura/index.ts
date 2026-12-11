@@ -1,4 +1,4 @@
-// Edge Function: lê prints e PDFs de fatura com o Claude (visão) e devolve os lançamentos.
+// Edge Function: lê prints e PDFs de fatura (ou prints de caixinhas) com o Claude (visão).
 // Precisa do segredo ANTHROPIC_API_KEY (Supabase > Edge Functions > Secrets).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
@@ -65,6 +65,39 @@ const FERRAMENTA = {
   },
 };
 
+const FERRAMENTA_CAIXINHAS = {
+  name: "registrar_caixinhas",
+  description: "Registra o saldo atual de cada caixinha, cofrinho ou investimento visível nos prints.",
+  input_schema: {
+    type: "object",
+    properties: {
+      caixinhas: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            banco: { type: "string", description: "Banco ou app (ex.: Nubank, PicPay, Inter, Mercado Pago). Vazio se não souber." },
+            nome: { type: "string", description: "Nome da caixinha/cofrinho como aparece (ex.: Reserva, Viagem). Use o nome do produto se não houver nome." },
+            saldo: { type: "number", description: "Saldo atual em reais, positivo (ex.: 1234.56)." },
+          },
+          required: ["nome", "saldo"],
+        },
+      },
+    },
+    required: ["caixinhas"],
+  },
+};
+
+const INSTRUCOES_CAIXINHAS = `Você lê prints de apps de bancos brasileiros mostrando caixinhas, cofrinhos, porquinhos,
+reservas ou investimentos de liquidez diária (Nubank Caixinhas, PicPay Cofrinhos, Inter Meu Porquinho, Mercado Pago
+Reservas, CDB etc.). Para cada caixinha visível, registre banco, nome e SALDO ATUAL.
+- "1.234,56" vira 1234.56.
+- Não use rendimento do mês, meta, valor investido inicial, aportes ou percentuais: só o saldo atual.
+- Não repita a mesma caixinha se ela aparecer em mais de um print.
+- Ignore saldo da conta corrente, limite do cartão e propagandas.
+- Se não houver caixinhas legíveis, devolva a lista vazia.
+Chame a ferramenta registrar_caixinhas com o resultado.`;
+
 function instrucoes(mesReferencia: string) {
   return `Você lê faturas de cartão de crédito e extratos bancários brasileiros (prints de tela ou PDF).
 Extraia TODOS os lançamentos visíveis, um por linha da fatura, sem inventar nada e sem repetir linhas que
@@ -90,7 +123,7 @@ Deno.serve(async (req) => {
   const chave = Deno.env.get("ANTHROPIC_API_KEY");
   if (!chave) return json({ erro: "A leitura por IA ainda não foi ativada (falta a chave ANTHROPIC_API_KEY no Supabase)." }, 503);
 
-  let corpo: { arquivos?: { media_type: string; data: string }[]; mes?: string };
+  let corpo: { arquivos?: { media_type: string; data: string }[]; mes?: string; tipo?: "fatura" | "caixinhas" };
   try {
     corpo = await req.json();
   } catch {
@@ -113,18 +146,23 @@ Deno.serve(async (req) => {
       return json({ erro: `Formato não suportado: ${a.media_type}` }, 400);
     }
   }
+  const caixinhas = corpo.tipo === "caixinhas";
   const mes = /^\d{4}-\d{2}$/.test(corpo.mes ?? "") ? corpo.mes! : new Date().toISOString().slice(0, 7);
-  conteudo.push({ type: "text", text: `Mês de referência da fatura: ${mes}. Extraia os lançamentos.` });
+  conteudo.push({
+    type: "text",
+    text: caixinhas ? "Extraia o saldo atual de cada caixinha." : `Mês de referência da fatura: ${mes}. Extraia os lançamentos.`,
+  });
+  const ferramenta = caixinhas ? FERRAMENTA_CAIXINHAS : FERRAMENTA;
 
   const resp = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": chave, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model: MODELO,
-      max_tokens: 16000,
-      system: instrucoes(mes),
-      tools: [FERRAMENTA],
-      tool_choice: { type: "tool", name: FERRAMENTA.name },
+      max_tokens: caixinhas ? 4000 : 16000,
+      system: caixinhas ? INSTRUCOES_CAIXINHAS : instrucoes(mes),
+      tools: [ferramenta],
+      tool_choice: { type: "tool", name: ferramenta.name },
       messages: [{ role: "user", content: conteudo }],
     }),
   });
@@ -148,6 +186,16 @@ Deno.serve(async (req) => {
   if (!uso) return json({ erro: "A IA não devolveu lançamentos. Tente prints mais nítidos." }, 502);
 
   const r = uso.input ?? {};
+  if (caixinhas) {
+    const lista = (Array.isArray(r.caixinhas) ? r.caixinhas : [])
+      .filter((c: Record<string, unknown>) => typeof c.saldo === "number" && Number(c.saldo) >= 0)
+      .map((c: Record<string, unknown>) => ({
+        banco: c.banco ? String(c.banco).slice(0, 40) : null,
+        nome: String(c.nome ?? "Caixinha").slice(0, 60),
+        saldo: Math.round(Number(c.saldo) * 100) / 100,
+      }));
+    return json({ caixinhas: lista, uso: dados.usage ?? null });
+  }
   const lancamentos = (Array.isArray(r.lancamentos) ? r.lancamentos : [])
     .filter((l: Record<string, unknown>) => typeof l.valor === "number" && /^\d{4}-\d{2}-\d{2}$/.test(String(l.data)))
     .map((l: Record<string, unknown>) => ({

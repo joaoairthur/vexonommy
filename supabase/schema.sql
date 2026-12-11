@@ -159,3 +159,12 @@ grant select, insert, update, delete on public.cards, public.transactions, publi
 alter table public.cards add column if not exists bank text;
 alter table public.cards add column if not exists logo text check (logo is null or length(logo) <= 200000);
 alter table public.cards alter column last4 set default '';
+
+-- ---------- Divisão por compra e ajustes da reserva ----------
+alter table public.transactions add column if not exists split_eu numeric(5,2) not null default 50
+  check (split_eu >= 0 and split_eu <= 100);
+alter table public.reserve_contributions drop constraint if exists reserve_contributions_amount_check;
+alter table public.reserve_contributions add constraint reserve_contributions_amount_check check (amount <> 0);
+alter table public.reserve_contributions add column if not exists kind text not null default 'aporte'
+  check (kind in ('aporte', 'ajuste'));
+alter table public.reserve_contributions add column if not exists note text;

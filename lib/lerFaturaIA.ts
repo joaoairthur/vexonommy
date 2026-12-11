@@ -94,3 +94,27 @@ export async function lerFaturaComIA(arquivos: ArquivoVisual[], mes: string): Pr
 
 /** Só gastos de verdade (tarifas e juros também custam); pagamentos e estornos ficam de fora. */
 export const ehGasto = (l: LancamentoIA) => l.tipo === "gasto" || l.tipo === "tarifa" || l.tipo === "juros";
+
+export interface CaixinhaIA {
+  banco: string | null;
+  nome: string;
+  saldo: number;
+}
+
+/** Lê prints de caixinhas/cofrinhos dos bancos e devolve o saldo de cada uma. */
+export async function lerCaixinhasComIA(arquivos: ArquivoVisual[]): Promise<CaixinhaIA[]> {
+  if (!supabase) throw new Error("A leitura por IA precisa do Supabase configurado.");
+  const preparados = [];
+  for (const a of arquivos) preparados.push(a.tipo === "pdf" ? await prepararPdf(a) : await prepararImagem(a));
+  const { data, error } = await supabase.functions.invoke("ler-fatura", { body: { arquivos: preparados, tipo: "caixinhas" } });
+  if (error) {
+    let msg = "Não consegui ler os prints agora. Tente de novo.";
+    try {
+      const ctx = (error as { context?: Response }).context;
+      const corpo = ctx ? await ctx.json() : null;
+      if (corpo?.erro) msg = corpo.erro;
+    } catch {}
+    throw new Error(msg);
+  }
+  return ((data as { caixinhas?: CaixinhaIA[] })?.caixinhas ?? []).filter((c) => c.saldo >= 0);
+}

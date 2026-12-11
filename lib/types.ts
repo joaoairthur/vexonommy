@@ -80,6 +80,8 @@ export interface Transaction {
   payer: Who;
   /** id do cartão */
   card: string;
+  /** % da compra que cabe a "eu" (o resto é da outra pessoa). Padrão 50. */
+  split?: number;
 }
 
 /** Lançamento extraído do print, ainda em revisão. */
@@ -110,8 +112,12 @@ export interface BillView extends Bill {
 export interface Aporte {
   id: string;
   date: string;
+  /** pode ser negativo quando é um ajuste de saldo */
   amount: number;
   who: Who;
+  /** "aporte" = guardou dinheiro; "ajuste" = saldo atualizado pelas caixinhas */
+  tipo?: "aporte" | "ajuste";
+  nota?: string | null;
 }
 
 /** Uma despesa qualquer (cartão ou conta fixa), usada nos gráficos. */
