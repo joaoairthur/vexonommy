@@ -80,7 +80,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="importar"
         options={{
-          title: "Importar",
+          title: "Adicionar",
           tabBarIcon: ({ focused }) => (
             <LinearGradient
               colors={[theme.hero[0], theme.hero[2]]}

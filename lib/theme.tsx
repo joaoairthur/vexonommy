@@ -120,7 +120,7 @@ export const themes: Record<ThemeName, Theme> = {
 };
 
 const claros: Record<ThemeName, Theme> = {
-  neon: versaoClara(themes.neon, "126 34 206", "126 34 206", "126 34 206", "194 65 12"),
+  neon: versaoClara(themes.neon, "126 34 206", "126 34 206", "126 34 206", "178 58 10"),
   violeta: versaoClara(themes.violeta, "109 40 217", "91 33 182", "91 33 182", "190 24 93"),
 };
 

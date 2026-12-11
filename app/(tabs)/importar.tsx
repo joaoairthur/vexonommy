@@ -5,6 +5,7 @@ import { Check, FileSpreadsheet, FileText, ImagePlus, Plus, X } from "lucide-rea
 import { useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from "react-native";
 import { SeloCartao } from "../../components/Cartao";
+import { LancamentoManual } from "../../components/LancamentoManual";
 import { SeusArquivos } from "../../components/SeusArquivos";
 import { CategoryIcon } from "../../components/CategoryIcon";
 import { Screen } from "../../components/Screen";
@@ -52,6 +53,7 @@ export default function Importar() {
   const { theme } = useTheme();
   const { mode } = useAuth();
   const { month, addMany, addCard, cards, me, all, nomes } = useStore();
+  const [aba, setAba] = useState<"fatura" | "manual">("fatura");
   const router = useRouter();
   const [arquivos, setArquivos] = useState<Escolhido[]>([]);
   const [rascunho, setRascunho] = useState<Draft[] | null>(null);
@@ -231,7 +233,39 @@ export default function Importar() {
   const semCartao = arquivos.filter((a) => !a.cardId && (a.tipo === "ofx" || a.tipo === "csv")).length;
 
   return (
-    <Screen title="Importar fatura">
+    <Screen title="Adicionar">
+      <View
+        className="mb-4 flex-row rounded-full bg-surface p-1"
+        accessibilityRole="tablist"
+        accessibilityLabel="Como adicionar"
+      >
+        {(
+          [
+            ["fatura", "Fatura ou extrato"],
+            ["manual", "Digitar valor"],
+          ] as const
+        ).map(([k, rotulo]) => {
+          const ativo = aba === k;
+          return (
+            <Pressable
+              key={k}
+              onPress={() => setAba(k)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: ativo }}
+              aria-selected={ativo}
+              className={`flex-1 items-center rounded-full py-2.5 ${ativo ? "bg-primary" : ""}`}
+            >
+              <Txt w={ativo ? "bold" : "medium"} tone={ativo ? "onPrimary" : "ink"} className="text-sm">
+                {rotulo}
+              </Txt>
+            </Pressable>
+          );
+        })}
+      </View>
+      {aba === "manual" ? (
+        <LancamentoManual />
+      ) : (
+      <>
       <Txt tone="muted" className="mb-4">
         Envie a fatura de cada cartão: prints, PDF, OFX ou CSV. Tudo é lido aqui no seu aparelho, sem IA. O app
         reconhece o banco, separa por cartão e sugere a finalidade. Você revisa antes de salvar.
@@ -455,6 +489,8 @@ export default function Importar() {
           )}
         </>
       ) : null}
+      </>
+      )}
     </Screen>
   );
 }
