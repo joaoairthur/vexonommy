@@ -29,6 +29,8 @@ function Portao() {
 
   useEffect(() => {
     if (status === "loading") return;
+    // 404 e /_sitemap aparecem para todo mundo, logado ou não
+    if (raiz === "+not-found" || raiz === "_sitemap") return;
     if (status === "signedOut") {
       if (raiz !== "login") router.replace("/login");
       return;
@@ -41,7 +43,8 @@ function Portao() {
     if (raiz === "login" || raiz === "casal" || raiz === "auth") router.replace("/");
   }, [status, ready, needsCouple, raiz, router]);
 
-  const carregando = status === "loading" || (status === "signedIn" && !ready);
+  const naoEncontrado = raiz === "+not-found" || raiz === "_sitemap";
+  const carregando = !naoEncontrado && (status === "loading" || (status === "signedIn" && !ready));
   return (
     <>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}>
@@ -49,6 +52,8 @@ function Portao() {
         <Stack.Screen name="login" options={{ animation: "fade" }} />
         <Stack.Screen name="casal" options={{ animation: "fade" }} />
         <Stack.Screen name="ajustes" options={{ presentation: "modal" }} />
+        <Stack.Screen name="+not-found" />
+        <Stack.Screen name="_sitemap" />
       </Stack>
       {carregando ? (
         <View className="absolute inset-0 items-center justify-center bg-bg">

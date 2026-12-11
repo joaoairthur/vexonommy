@@ -5,6 +5,7 @@ import { Check, FileSpreadsheet, FileText, ImagePlus, Plus, X } from "lucide-rea
 import { useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from "react-native";
 import { SeloCartao } from "../../components/Cartao";
+import { SeusArquivos } from "../../components/SeusArquivos";
 import { CategoryIcon } from "../../components/CategoryIcon";
 import { Screen } from "../../components/Screen";
 import { Card, Chip, SectionHeader, Txt } from "../../components/ui";
@@ -240,6 +241,9 @@ export default function Importar() {
         Envie a fatura de cada cartão: prints, PDF, OFX ou CSV. Prints e PDF são lidos por IA; OFX e CSV na hora. O app
         reconhece o banco, separa por cartão e sugere a finalidade. Você revisa antes de salvar.
       </Txt>
+      <View className="mb-4">
+        <SeusArquivos compacto />
+      </View>
 
       <View className="flex-row gap-3">
         <Pressable

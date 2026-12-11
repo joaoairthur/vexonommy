@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Image, Linking, Platform, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../components/form";
+import { SeusArquivos } from "../components/SeusArquivos";
 import { Txt } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/theme";
@@ -122,6 +123,9 @@ export default function Login() {
             </Txt>
           </View>
         ))}
+        <View className="mt-4">
+          <SeusArquivos />
+        </View>
         <Txt tone="muted" className="mt-3 text-xs">
           Entrando com o Google, usamos só seu nome, e-mail e foto para identificar você. Não acessamos Gmail, Drive
           nem contatos.
