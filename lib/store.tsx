@@ -81,7 +81,10 @@ interface Store {
   addCard: (c: Omit<Card, "id">) => Promise<string | null>;
   updateCard: (id: string, mudanca: Partial<Omit<Card, "id">>) => Promise<void>;
   /** muda campos de lançamentos (cartão, finalidade...) */
-  updateTransactions: (ids: string[], mudanca: Partial<Pick<Transaction, "card" | "category" | "payer" | "split">>) => Promise<void>;
+  updateTransactions: (
+    ids: string[],
+    mudanca: Partial<Pick<Transaction, "card" | "category" | "payer" | "split" | "title" | "amount" | "date">>,
+  ) => Promise<void>;
   deleteTransactions: (ids: string[]) => Promise<void>;
   /** lançamentos do mês sem cartão (ex.: importados antes de cadastrar cartões) */
   semCartao: Transaction[];
@@ -446,6 +449,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (m.category !== undefined) row.category = m.category;
         if (m.payer !== undefined) row.payer = m.payer;
         if (m.split !== undefined) row.split_eu = m.split;
+        if (m.title !== undefined) row.title = m.title;
+        if (m.amount !== undefined) row.amount = m.amount;
+        if (m.date !== undefined) row.occurred_on = m.date;
         await sb.from("transactions").update(row).in("id", ids);
       },
       deleteTransactions: async (ids) => {

@@ -11,6 +11,7 @@ import { Divisao, textoDivisao } from "../components/Divisao";
 import { EditarContaFixa } from "../components/EditarContaFixa";
 import { InstalarApp } from "../components/InstalarApp";
 import { ConviteCard } from "../components/ConviteCard";
+import { EntrarEmOutroEspaco } from "../components/EntrarEmOutroEspaco";
 import { Button, Field } from "../components/form";
 import { Screen } from "../components/Screen";
 import { Avatar, Card, Chip, SectionHeader, Txt } from "../components/ui";
@@ -290,7 +291,14 @@ export default function Ajustes() {
           </Txt>
         </Card>
       ) : (
-        <ConviteCard />
+        <>
+          <ConviteCard />
+          {mode !== "demo" ? (
+            <View className="mt-3">
+              <EntrarEmOutroEspaco />
+            </View>
+          ) : null}
+        </>
       )}
 
       <SectionHeader

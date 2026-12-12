@@ -82,7 +82,8 @@ export default function Casal() {
         Criar meu espaço
       </Txt>
       <Txt tone="muted" className="mb-4 mt-1 text-sm">
-        Depois de criar, você recebe um link para convidar quem vai dividir as finanças com você.
+        Para quem está começando. Depois de criar, você recebe um link para convidar a outra pessoa. Se ela já criou o
+        espaço de vocês, use o código dela acima em vez de criar outro.
       </Txt>
       <Button
         label="Criar meu espaço"
@@ -98,20 +99,12 @@ export default function Casal() {
       <Txt tone="muted" className="mb-6 text-base">
         {convidado
           ? "Que bom ter você aqui! Entre no espaço para o qual você foi convidado(a)."
-          : "Para começar, crie o seu espaço ou entre no espaço de alguém com o convite."}
+          : "A outra pessoa já criou o espaço de vocês? Entre com o código dela. Se não, crie o seu."}
       </Txt>
 
-      {convidado ? (
-        <>
-          {cartaoEntrar}
-          {cartaoCriar}
-        </>
-      ) : (
-        <>
-          {cartaoCriar}
-          {cartaoEntrar}
-        </>
-      )}
+      {/* o convite vem sempre primeiro: no iPhone, o app instalado pode não receber o código do link */}
+      {cartaoEntrar}
+      {cartaoCriar}
 
       {erro ? (
         <Txt tone="expense" className="mt-2 text-center">

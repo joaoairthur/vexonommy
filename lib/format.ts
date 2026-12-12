@@ -49,8 +49,16 @@ export function shortDate(iso: string) {
 }
 
 /** Converte "1.234,56" ou "1234.56" em número. */
+/**
+ * Valor digitado em reais -> número. Aceita "1.234,56", "1234,56", "41.713" (ponto de milhar),
+ * "1234.56" (ponto decimal com 1 ou 2 casas) e "1234".
+ */
 export function parseValor(txt: string) {
   const limpo = txt.replace(/[^\d,.-]/g, "");
-  const n = limpo.includes(",") ? Number(limpo.replace(/\./g, "").replace(",", ".")) : Number(limpo);
+  if (!limpo || limpo === "-") return NaN;
+  let n: number;
+  if (limpo.includes(",")) n = Number(limpo.replace(/\./g, "").replace(",", "."));
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(limpo)) n = Number(limpo.replace(/\./g, "")); // 41.713 = quarenta e um mil
+  else n = Number(limpo);
   return Number.isFinite(n) ? n : NaN;
 }

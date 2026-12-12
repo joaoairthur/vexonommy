@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { Screen } from "../../components/Screen";
 import { Avatar, Bar, Card, Chip, SectionHeader, Txt } from "../../components/ui";
-import { brl, monthLabel, shortDate } from "../../lib/format";
+import { brl, monthLabel, shortDate, parseValor } from "../../lib/format";
 import { useStore } from "../../lib/store";
 import { useTheme } from "../../lib/theme";
 import type { Who } from "../../lib/types";
@@ -12,11 +12,7 @@ import type { Who } from "../../lib/types";
 const VALORES = [100, 250, 500, 1000];
 
 /** "1.234,56" ou "1234.56" -> número */
-function lerValor(txt: string) {
-  const limpo = txt.replace(/[^\d,.-]/g, "");
-  const n = limpo.includes(",") ? Number(limpo.replace(/\./g, "").replace(",", ".")) : Number(limpo);
-  return Number.isFinite(n) ? n : NaN;
-}
+const lerValor = parseValor;
 
 /** Digitar o saldo atual de cada pessoa . */
 function SaldoManual({ who, atual, onFechar }: { who: Who; atual: number; onFechar: () => void }) {

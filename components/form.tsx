@@ -2,7 +2,15 @@ import { ActivityIndicator, Pressable, TextInput, TextInputProps, View } from "r
 import { useTheme } from "../lib/theme";
 import { Txt } from "./ui";
 
-export function Field({ label, ...rest }: TextInputProps & { label: string }) {
+export function Field({
+  label,
+  sobreCinza = false,
+  ...rest
+}: TextInputProps & {
+  label: string;
+  /** campo dentro de um fundo cinza (surface-2): usa fundo claro para o campo aparecer */
+  sobreCinza?: boolean;
+}) {
   const { theme } = useTheme();
   return (
     <View className="mb-3">
@@ -12,7 +20,7 @@ export function Field({ label, ...rest }: TextInputProps & { label: string }) {
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={theme.muted}
-        className="rounded-2xl bg-surface-2 px-4 py-3.5 font-inter text-base text-ink"
+        className={`rounded-2xl px-4 py-3.5 font-inter text-base text-ink ${sobreCinza ? "border border-line bg-surface" : "bg-surface-2"}`}
         {...rest}
       />
     </View>

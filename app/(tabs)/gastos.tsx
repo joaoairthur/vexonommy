@@ -1,3 +1,4 @@
+import { Field } from "../../components/form";
 import { useTheme } from "../../lib/theme";
 import { useRouter } from "expo-router";
 import { Trash2 } from "lucide-react-native";
@@ -11,20 +12,110 @@ import { PessoaFilter } from "../../components/PessoaFilter";
 import { Screen } from "../../components/Screen";
 import { BillRow, TxRow } from "../../components/rows";
 import { Bar, Card, Chip, SectionHeader, Txt } from "../../components/ui";
-import { brl } from "../../lib/format";
+import { brl, monthLabel, parseValor } from "../../lib/format";
 import { Pessoa, useStore } from "../../lib/store";
 import { CATEGORIES, CATEGORY_COLOR, type Category, type Transaction } from "../../lib/types";
 
 type Aba = "cartoes" | "contas";
 const SEM = "__sem__";
 
-/** Ações de um lançamento aberto: trocar cartão, finalidade ou excluir. */
-function AcoesLancamento({ t, onFim }: { t: Transaction; onFim: () => void }) {
+const paraTextoValor = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const isoParaBR = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+function brParaIso(t: string) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t);
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12 || Number(m[1]) < 1 || Number(m[1]) > 31) return null;
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+function mascaraData(t: string) {
+  const d = t.replace(/\D/g, "").slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+}
+
+/** Ações de um lançamento aberto: editar nome, valor e data, divisão, cartão, finalidade ou excluir. */
+function AcoesLancamento({ t, onFim, onMovida }: { t: Transaction; onFim: () => void; onMovida: (msg: string) => void }) {
   const s = useStore();
   const { theme } = useTheme();
   const [confirmar, setConfirmar] = useState(false);
+  const [nome, setNome] = useState(t.title);
+  const [valor, setValor] = useState(paraTextoValor(t.amount));
+  const [data, setData] = useState(isoParaBR(t.date));
+  const [erro, setErro] = useState<string | null>(null);
+
+  function salvarNome() {
+    const n = nome.trim().slice(0, 200);
+    if (!n) return (setNome(t.title), setErro("A descrição não pode ficar vazia."));
+    setErro(null);
+    if (n !== t.title) s.updateTransactions([t.id], { title: n });
+  }
+  function salvarValor() {
+    const v = parseValor(valor);
+    if (!(v > 0)) return setErro("Digite um valor maior que zero.");
+    setErro(null);
+    const r = Math.round(v * 100) / 100;
+    setValor(paraTextoValor(r));
+    if (r !== t.amount) s.updateTransactions([t.id], { amount: r });
+  }
+  function salvarData() {
+    const iso = brParaIso(data);
+    if (!iso) return setErro("Data inválida. Use DD/MM/AAAA.");
+    setErro(null);
+    if (iso !== t.date) {
+      s.updateTransactions([t.id], { date: iso });
+      // mudou de mês: avisa, porque a compra sai da lista deste mês
+      if (iso.slice(0, 7) !== s.month)
+        onMovida(`"${nome.trim() || t.title}" foi para ${monthLabel(iso.slice(0, 7)).toLowerCase()}. Ela aparece nesse mês.`);
+    }
+  }
+
   return (
     <View>
+      <Field
+        sobreCinza
+        label="Descrição (dê um nome que você reconheça)"
+        value={nome}
+        onChangeText={(x) => (setNome(x), setErro(null))}
+        onBlur={salvarNome}
+        onSubmitEditing={salvarNome}
+        returnKeyType="done"
+        maxLength={200}
+      />
+      <View className="flex-row gap-3">
+        <View className="flex-1">
+          <Field
+            sobreCinza
+            label="Valor (R$)"
+            value={valor}
+            onChangeText={(x) => (setValor(x), setErro(null))}
+            onBlur={salvarValor}
+            onSubmitEditing={salvarValor}
+            keyboardType="decimal-pad"
+            returnKeyType="done"
+            selectTextOnFocus
+            maxLength={14}
+          />
+        </View>
+        <View className="w-36">
+          <Field
+            sobreCinza
+            label="Data"
+            value={data}
+            onChangeText={(x) => (setData(mascaraData(x)), setErro(null))}
+            onBlur={salvarData}
+            onSubmitEditing={salvarData}
+            keyboardType="number-pad"
+            returnKeyType="done"
+            maxLength={10}
+            placeholder="DD/MM/AAAA"
+          />
+        </View>
+      </View>
+      {erro ? (
+        <Txt tone="expense" className="-mt-2 mb-3 text-xs" accessibilityLiveRegion="polite">
+          {erro}
+        </Txt>
+      ) : null}
       <Txt tone="muted" className="mb-1.5 text-[11px]">
         Divisão desta compra
       </Txt>
@@ -87,6 +178,7 @@ export default function Gastos() {
   const [pessoa, setPessoa] = useState<Pessoa>("casal");
   const [cartao, setCartao] = useState<string>("todos");
   const [aberto, setAberto] = useState<string | null>(null);
+  const [movida, setMovida] = useState<string | null>(null);
 
   const daPessoa = <T extends { payer: string }>(l: T[]) =>
     pessoa === "casal" ? l : l.filter((x) => x.payer === pessoa);
@@ -111,6 +203,20 @@ export default function Gastos() {
 
   return (
     <Screen title="Gastos">
+      {movida ? (
+        <Pressable
+          onPress={() => setMovida(null)}
+          accessibilityRole="button"
+          accessibilityLabel={`${movida} Toque para fechar o aviso.`}
+          accessibilityLiveRegion="polite"
+          className="mb-3 rounded-2xl bg-primary/15 p-3"
+        >
+          <Txt className="text-sm">{movida}</Txt>
+          <Txt tone="muted" className="mt-0.5 text-[11px]">
+            Toque para fechar
+          </Txt>
+        </Pressable>
+      ) : null}
       <View className="rounded-3xl bg-surface p-3">
         <MonthSwitcher onDark={false} />
       </View>
@@ -228,7 +334,7 @@ export default function Gastos() {
               aberto={aberto === t.id}
               onPress={() => setAberto(aberto === t.id ? null : t.id)}
             >
-              <AcoesLancamento t={t} onFim={() => setAberto(null)} />
+              <AcoesLancamento t={t} onFim={() => setAberto(null)} onMovida={(m) => (setAberto(null), setMovida(m))} />
             </TxRow>
           ))}
           {lista.length === 0 ? (
@@ -237,7 +343,7 @@ export default function Gastos() {
             </Txt>
           ) : (
             <Txt tone="muted" className="mt-1 text-center text-[11px]">
-              Toque numa compra para mudar a divisão, o cartão ou a finalidade, ou para excluir.
+              Toque numa compra para mudar o nome, o valor, a data, a divisão, o cartão ou a finalidade, ou para excluir.
             </Txt>
           )}
         </>

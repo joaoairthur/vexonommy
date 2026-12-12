@@ -182,3 +182,7 @@ alter table public.couples add column if not exists reserve_goal_month text
 -- ---------- Divisão das contas fixas ----------
 alter table public.bills add column if not exists split_eu numeric(5,2) not null default 50
   check (split_eu >= 0 and split_eu <= 100);
+
+-- ---------- Juntar espaços (dez/2026) ----------
+-- join_couple: se quem entra já tem um espaço SOZINHO, leva cartões, lançamentos, contas e reserva junto
+-- (o que era dela vira "esposa", a divisão acompanha) e apaga o espaço vazio. Ver migration join_couple_merge_solo_space.

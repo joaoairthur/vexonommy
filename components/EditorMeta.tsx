@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
-import { brl, currentMonth, monthLabel } from "../lib/format";
+import { brl, currentMonth, monthLabel, parseValor } from "../lib/format";
 import { useStore } from "../lib/store";
 import { useTheme } from "../lib/theme";
 import { Card, Chip, Txt } from "./ui";
@@ -8,12 +8,7 @@ import { Card, Chip, Txt } from "./ui";
 const ATALHOS = [15000, 30000, 50000, 80000];
 
 /** "50.000,00" ou "50000" -> 50000 */
-function lerValor(txt: string) {
-  const limpo = txt.replace(/[^\d,.]/g, "");
-  if (!limpo) return NaN;
-  const n = limpo.includes(",") ? Number(limpo.replace(/\./g, "").replace(",", ".")) : Number(limpo.replace(/\./g, ""));
-  return Number.isFinite(n) ? n : NaN;
-}
+const lerValor = parseValor;
 
 const paraTexto = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
