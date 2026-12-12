@@ -52,7 +52,7 @@ function cartaoQueCombina(cards: Cartao[], banco?: Banco | null, final?: string 
 export default function Importar() {
   const { theme } = useTheme();
   const { mode } = useAuth();
-  const { month, addMany, addCard, cards, me, all, nomes } = useStore();
+  const { month, setMonth, addMany, addCard, cards, me, all, nomes } = useStore();
   const [aba, setAba] = useState<"fatura" | "manual">("fatura");
   const router = useRouter();
   const [arquivos, setArquivos] = useState<Escolhido[]>([]);
@@ -220,11 +220,19 @@ export default function Importar() {
   async function confirmar() {
     if (!rascunho) return;
     setSalvando(true);
-    await addMany(rascunho.filter((d) => d.selected).map(({ selected: _s, origem: _o, duplicado: _d, ...t }) => t));
+    const escolhidos = rascunho.filter((d) => d.selected);
+    // fatura entra sem dividir: 100% de quem cadastrou. A divisão é escolhida depois, compra a compra, em Gastos.
+    const soDeQuemCadastrou = me === "eu" ? 100 : 0;
+    await addMany(escolhidos.map(({ selected: _s, origem: _o, duplicado: _d, ...t }) => ({ ...t, split: soDeQuemCadastrou })));
     setSalvando(false);
     setArquivos([]);
     setRascunho(null);
     setAvisos([]);
+    // abre Gastos no mês da fatura (o mês com mais compras importadas), para as compras aparecerem na hora
+    const porMes = new Map<string, number>();
+    for (const d of escolhidos) porMes.set(d.date.slice(0, 7), (porMes.get(d.date.slice(0, 7)) ?? 0) + 1);
+    const mesFatura = [...porMes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (mesFatura && mesFatura !== month) setMonth(mesFatura);
     router.navigate("/gastos");
   }
 
@@ -414,7 +422,7 @@ export default function Importar() {
         <>
           <SectionHeader title={`Revise · ${marcados.length} de ${rascunho.length}`} />
           <Txt tone="muted" className="mb-2 text-xs">
-            Toque no círculo para incluir ou tirar. Toque na finalidade para trocar.
+            Toque no círculo para incluir ou tirar. Toque na finalidade para trocar. Tudo entra como 100% de {nomes[me]}; para dividir uma compra, abra ela em Gastos.
           </Txt>
           {rascunho.map((d) => {
             const card = cards.find((c) => c.id === d.card);

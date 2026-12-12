@@ -1,6 +1,6 @@
 // Service worker do vexonommy: guarda a "casca" do app para abrir rápido.
 // Os dados (Supabase) sempre vêm da rede.
-const CACHE = "vexonommy-v12";
+const CACHE = "vexonommy-v13";
 
 self.addEventListener("install", () => self.skipWaiting());
 
