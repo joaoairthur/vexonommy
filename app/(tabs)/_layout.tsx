@@ -4,8 +4,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BarraLateral } from "../../components/BarraLateral";
 import { IconeGato } from "../../components/IconeGato";
 import { Txt } from "../../components/ui";
+import { useDesktop } from "../../lib/layout";
 import { useTheme } from "../../lib/theme";
 
 /** Ícone da aba: a ativa ganha pílula de fundo, traço mais grosso e texto em negrito — não depende só da cor. */
@@ -32,11 +34,14 @@ function Aba({ focused, children }: { focused: boolean; children: ReactNode }) {
 export default function TabsLayout() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const desktop = useDesktop();
   // área segura: barrinha de gestos do iPhone e navegação do Android
   const baixo = Math.max(insets.bottom, Platform.OS === "android" ? 10 : 8);
   return (
     <Tabs
+      tabBar={desktop ? (p) => <BarraLateral {...p} /> : undefined}
       screenOptions={{
+        tabBarPosition: desktop ? "left" : "bottom",
         headerShown: false,
         sceneStyle: { backgroundColor: theme.bg },
         tabBarActiveTintColor: theme.soft,

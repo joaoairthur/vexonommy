@@ -7,6 +7,7 @@ import { PessoaFilter } from "../../components/PessoaFilter";
 import { Screen } from "../../components/Screen";
 import { Card, SectionHeader, Txt } from "../../components/ui";
 import { brl, brlCurto, monthShort, shiftMonth } from "../../lib/format";
+import { LARGURA_CONTEUDO, LARGURA_LATERAL, useDesktop } from "../../lib/layout";
 import { Pessoa, useStore } from "../../lib/store";
 import { useTheme } from "../../lib/theme";
 import { CATEGORY_COLOR, type Category, type Despesa, type Who } from "../../lib/types";
@@ -24,7 +25,8 @@ export default function Graficos() {
   const { width } = useWindowDimensions();
   const [pessoa, setPessoa] = useState<Pessoa>("casal");
   const [sel, setSel] = useState<Category | null>(null);
-  const largura = Math.min(width, 520) - 40;
+  const desktop = useDesktop();
+  const largura = (desktop ? Math.min(width - LARGURA_LATERAL, LARGURA_CONTEUDO) : Math.min(width, 520)) - 40;
 
   const doMes = s.despesas(s.month);
   const filtradas = pessoa === "casal" ? doMes : doMes.filter((d) => d.payer === pessoa);

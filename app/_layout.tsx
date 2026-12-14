@@ -15,6 +15,7 @@ import { ActivityIndicator, Image, useWindowDimensions, View } from "react-nativ
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "../lib/auth";
 import { capturarConviteDaUrl } from "../lib/convite";
+import { useDesktop } from "../lib/layout";
 
 // guarda o código do link de convite antes do login com o Google
 capturarConviteDaUrl();
@@ -72,6 +73,10 @@ function Portao() {
 function Coluna({ children }: { children: React.ReactNode }) {
   const { width } = useWindowDimensions();
   const { theme, claro } = useTheme();
+  const desktop = useDesktop();
+  const raiz = useSegments()[0] as string | undefined;
+  // no computador, o app logado usa a tela toda (barra lateral); criação do espaço segue em coluna
+  const telaToda = desktop && (raiz === "(tabs)" || raiz === "ajustes" || raiz === "login" || raiz === undefined);
   const largo = width > 640;
   if (!largo) return <>{children}</>;
   return (
@@ -80,7 +85,7 @@ function Coluna({ children }: { children: React.ReactNode }) {
         style={{
           flex: 1,
           width: "100%",
-          maxWidth: 480,
+          maxWidth: telaToda ? undefined : 480,
           backgroundColor: theme.bg,
           borderLeftWidth: 1,
           borderRightWidth: 1,
