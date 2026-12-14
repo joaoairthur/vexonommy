@@ -6,7 +6,7 @@ import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { PessoaFilter } from "../../components/PessoaFilter";
 import { Screen } from "../../components/Screen";
 import { Card, SectionHeader, Txt } from "../../components/ui";
-import { brl, brlCurto, monthShort, shiftMonth } from "../../lib/format";
+import { brl, brlCurto, monthLabel, monthShort, shiftMonth } from "../../lib/format";
 import { LARGURA_CONTEUDO, LARGURA_LATERAL, useDesktop } from "../../lib/layout";
 import { Pessoa, useStore } from "../../lib/store";
 import { useTheme } from "../../lib/theme";
@@ -25,6 +25,7 @@ export default function Graficos() {
   const { width } = useWindowDimensions();
   const [pessoa, setPessoa] = useState<Pessoa>("casal");
   const [sel, setSel] = useState<Category | null>(null);
+  const [mesSel, setMesSel] = useState(5);
   const desktop = useDesktop();
   const largura = (desktop ? Math.min(width - LARGURA_LATERAL, LARGURA_CONTEUDO) : Math.min(width, 520)) - 40;
 
@@ -61,6 +62,11 @@ export default function Graficos() {
     };
   });
 
+  const doMesSel = s.despesas(meses[mesSel]).filter((d) => pessoa === "casal" || d.payer === pessoa);
+  const porPessoaMesSel: Record<Who, number> = { eu: 0, esposa: 0 };
+  for (const d of doMesSel) porPessoaMesSel[d.payer] += d.amount;
+  const totalMesSel = porPessoaMesSel.eu + porPessoaMesSel.esposa;
+
   return (
     <Screen title="Gráficos">
       <View className="rounded-3xl bg-surface p-3">
@@ -73,9 +79,10 @@ export default function Graficos() {
       <SectionHeader title="Para onde foi o dinheiro" />
       <Card className="items-center px-0 pb-2">
         <Pie3D
-          width={largura - 8}
+          width={Math.min(largura - 8, 460)}
           data={cats.map((c) => ({ key: c.category, value: c.value, color: CATEGORY_COLOR[c.category] }))}
           selected={sel}
+          onSelect={(k) => setSel(sel === k ? null : (k as Category))}
         >
           <Txt tone="muted" className="text-[10px]" numberOfLines={1}>
             {selecionada ? selecionada.category : "Total"}
@@ -88,7 +95,11 @@ export default function Graficos() {
           <Txt tone="muted" className="pb-3">
             Sem gastos neste mês.
           </Txt>
-        ) : null}
+        ) : (
+          <Txt tone="muted" className="pb-2 text-xs">
+            Arraste para girar · toque numa fatia para destacar
+          </Txt>
+        )}
       </Card>
 
       <View className="mt-3">
@@ -136,7 +147,33 @@ export default function Graficos() {
       <SectionHeader title="Últimos 6 meses" />
       <Card className="px-0">
         {pessoa === "casal" ? <Legenda nomes={s.nomes} cores={COR_PESSOA} /> : null}
-        <Bars3D groups={evolucao} minWidth={largura} format={brlCurto} />
+        <Bars3D groups={evolucao} minWidth={largura} format={brlCurto} selected={mesSel} onSelect={setMesSel} />
+        <View className="mx-4 mt-1 rounded-2xl bg-surface-2 p-3">
+          <View className="flex-row justify-between">
+            <Txt w="semibold">{monthLabel(meses[mesSel])}</Txt>
+            <Txt w="semibold">{brl(totalMesSel)}</Txt>
+          </View>
+          {pessoa === "casal" && totalMesSel > 0 ? (
+            <>
+              <View className="mt-2.5 h-2.5 flex-row overflow-hidden rounded-full bg-surface">
+                {(["eu", "esposa"] as Who[]).map((w) => (
+                  <View key={w} style={{ width: `${(porPessoaMesSel[w] / totalMesSel) * 100}%`, backgroundColor: COR_PESSOA[w] }} />
+                ))}
+              </View>
+              <View className="mt-2 flex-row justify-between">
+                {(["eu", "esposa"] as Who[]).map((w) => (
+                  <Txt key={w} tone="muted" className="text-xs">
+                    {s.nomes[w]} · {brl(porPessoaMesSel[w])}
+                  </Txt>
+                ))}
+              </View>
+            </>
+          ) : (
+            <Txt tone="muted" className="mt-1 text-xs">
+              Toque numa barra para ver o mês
+            </Txt>
+          )}
+        </View>
       </Card>
     </Screen>
   );

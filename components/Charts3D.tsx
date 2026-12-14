@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { PanResponder, Platform, ScrollView, View } from "react-native";
 import Svg, {
   ClipPath,
   Defs,
@@ -53,17 +53,38 @@ export function Pie3D({
   data,
   width,
   selected,
+  onSelect,
   children,
 }: {
   data: Fatia[];
   width: number;
   selected?: string | null;
+  /** toque numa fatia */
+  onSelect?: (key: string) => void;
   /** conteúdo no centro da rosca */
   children?: React.ReactNode;
 }) {
   const { theme } = useTheme();
   const total = data.reduce((s, d) => s + d.value, 0);
   const t = useGrow(data.map((d) => `${d.key}${d.value}`).join("|"));
+
+  // arrastar para os lados gira a rosca
+  const [giro, setGiro] = useState(0);
+  const giroRef = useRef(0);
+  giroRef.current = giro;
+  const inicio = useRef(0);
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
+        onPanResponderGrant: () => {
+          inicio.current = giroRef.current;
+        },
+        onPanResponderMove: (_, g) => setGiro(inicio.current + g.dx / 90),
+        onPanResponderTerminationRequest: () => false,
+      }),
+    [],
+  );
 
   const depth = 22;
   const rx = width / 2 - 14;
@@ -75,7 +96,7 @@ export function Pie3D({
   const hry = ry * 0.5;
 
   // ângulos (gira junto com a animação)
-  let a = -Math.PI / 2;
+  let a = -Math.PI / 2 + giro;
   const fatias = data
     .filter((d) => d.value > 0)
     .map((d) => {
@@ -105,7 +126,10 @@ export function Pie3D({
   for (let k = depth; k >= 1; k -= 2) camadas.push(k);
 
   return (
-    <View style={{ width, height }}>
+    <View
+      style={[{ width, height }, Platform.OS === "web" ? ({ cursor: "grab", userSelect: "none" } as object) : null]}
+      {...pan.panHandlers}
+    >
       <Svg width={width} height={height}>
         <Defs>
           {fatias.map((f) => (
@@ -150,6 +174,8 @@ export function Pie3D({
               fill={`url(#top-${f.key})`}
               stroke={darken(f.color, 0.25)}
               strokeWidth={0.6}
+              opacity={selected && selected !== f.key ? 0.55 : 1}
+              onPress={onSelect ? () => onSelect(f.key) : undefined}
             />
           );
         })}
@@ -191,8 +217,13 @@ export function Bars3D({
   height = 220,
   minWidth,
   format,
+  selected,
+  onSelect,
 }: {
   groups: Grupo[];
+  /** grupo em destaque: sobe e fica mais claro */
+  selected?: number | null;
+  onSelect?: (index: number) => void;
   height?: number;
   /** largura mínima do gráfico; se o conteúdo for maior, rola na horizontal */
   minWidth: number;
@@ -252,25 +283,29 @@ export function Bars3D({
         const x0 = 16 + gi * groupW + (groupW - larguraBarras - dx) / 2;
         const soma = g.bars.reduce((s, b) => s + b.value, 0);
         const maisAlta = Math.max(...g.bars.map((b) => escala(b.value)), 0);
+        const ativo = selected === gi;
+        const apagado = selected != null && !ativo;
+        const sobe = ativo ? -8 : 0;
         return (
-          <G key={g.label + gi}>
+          <G key={g.label + gi} opacity={apagado ? 0.5 : 1}>
             {g.bars.map((b, bi) => {
               const h = Math.max(escala(b.value), b.value > 0 ? 2 : 0);
               const x = x0 + bi * (bw + gap);
-              const y = base - h;
+              const y = base - h + sobe;
+              const cor = ativo ? lighten(b.color, 0.12) : b.color;
               return (
                 <G key={bi}>
                   {/* lateral */}
                   <Polygon
-                    points={`${x + bw},${y} ${x + bw + dx},${y + dy} ${x + bw + dx},${base + dy} ${x + bw},${base}`}
-                    fill={darken(b.color, 0.45)}
+                    points={`${x + bw},${y} ${x + bw + dx},${y + dy} ${x + bw + dx},${base + sobe + dy} ${x + bw},${base + sobe}`}
+                    fill={darken(cor, 0.45)}
                   />
                   {/* frente */}
-                  <Rect x={x} y={y} width={bw} height={h} fill={`url(#bar-${gi}-${bi})`} />
+                  <Rect x={x} y={y} width={bw} height={h} fill={ativo ? cor : `url(#bar-${gi}-${bi})`} />
                   {/* topo */}
                   <Polygon
                     points={`${x},${y} ${x + dx},${y + dy} ${x + bw + dx},${y + dy} ${x + bw},${y}`}
-                    fill={lighten(b.color, 0.35)}
+                    fill={lighten(cor, 0.35)}
                   />
                 </G>
               );
@@ -278,10 +313,10 @@ export function Bars3D({
             {soma > 0 ? (
               <SvgText
                 x={x0 + (larguraBarras + dx) / 2}
-                y={base - maisAlta + dy - 6}
+                y={base - maisAlta + dy - 6 + sobe}
                 fill={theme.ink}
                 fontSize={10}
-                fontFamily="Inter_600SemiBold"
+                fontFamily="GoogleSans_600SemiBold"
                 textAnchor="middle"
               >
                 {format(soma)}
@@ -290,13 +325,24 @@ export function Bars3D({
             <SvgText
               x={x0 + (larguraBarras + dx) / 2}
               y={base + 22}
-              fill={theme.muted}
+              fill={ativo ? theme.ink : theme.muted}
               fontSize={10.5}
-              fontFamily="Inter_500Medium"
+              fontFamily="GoogleSans_500Medium"
               textAnchor="middle"
             >
               {g.label.length > 10 ? `${g.label.slice(0, 9)}…` : g.label}
             </SvgText>
+            {onSelect ? (
+              <Rect
+                x={16 + gi * groupW}
+                y={0}
+                width={groupW}
+                height={height}
+                fill="#000"
+                fillOpacity={0.001}
+                onPress={() => onSelect(gi)}
+              />
+            ) : null}
           </G>
         );
       })}

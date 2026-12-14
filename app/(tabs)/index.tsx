@@ -1,9 +1,10 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ScanLine, Settings } from "lucide-react-native";
-import { Image, Pressable, ScrollView, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
 import { CartaoTile, SemCartaoTile } from "../../components/Cartao";
 import { InstalarApp } from "../../components/InstalarApp";
+import { Carteira } from "../../components/Carteira";
 import { ConviteCard } from "../../components/ConviteCard";
 import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { Screen } from "../../components/Screen";
@@ -14,6 +15,8 @@ import { brl } from "../../lib/format";
 import { useDesktop } from "../../lib/layout";
 import { useStore } from "../../lib/store";
 import { useTheme } from "../../lib/theme";
+
+const LARGURA_CARTAO = 280;
 
 export default function Inicio() {
   const { theme } = useTheme();
@@ -142,21 +145,19 @@ export default function Inicio() {
           {s.porCartao.length ? (
             <>
               <SectionHeader title="Cartões" action="Ver por cartão" onAction={() => router.navigate("/gastos")} />
-              <ScrollView horizontal={!desktop} showsHorizontalScrollIndicator={false} style={desktop ? undefined : { marginHorizontal: -20 }}>
-                <View className={desktop ? "flex-row flex-wrap gap-3" : "flex-row gap-3 px-5"}>
-                  {s.porCartao.map(({ card, total, count }) => (
-                    <CartaoTile key={card.id} card={card} total={total} count={count} largura={180} onPress={() => router.navigate("/gastos")} />
-                  ))}
-                  {s.semCartao.length ? (
-                    <SemCartaoTile
-                      largura={180}
-                      total={s.semCartao.reduce((x, t) => x + t.amount, 0)}
-                      count={s.semCartao.length}
-                      onPress={() => router.navigate("/gastos")}
-                    />
-                  ) : null}
-                </View>
-              </ScrollView>
+              <Carteira altura={LARGURA_CARTAO * 0.6 + 4}>
+                {s.porCartao.map(({ card, total, count }) => (
+                  <CartaoTile key={card.id} card={card} total={total} count={count} largura={LARGURA_CARTAO} onPress={() => router.navigate("/gastos")} />
+                ))}
+                {s.semCartao.length ? (
+                  <SemCartaoTile
+                    largura={LARGURA_CARTAO}
+                    total={s.semCartao.reduce((x, t) => x + t.amount, 0)}
+                    count={s.semCartao.length}
+                    onPress={() => router.navigate("/gastos")}
+                  />
+                ) : null}
+              </Carteira>
             </>
           ) : (
             <Card className="mt-6">

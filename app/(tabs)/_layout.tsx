@@ -59,7 +59,7 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontSize: 11, marginTop: 2 },
         tabBarLabel: ({ focused, color, children }) => (
           <Txt
-            style={{ color, fontSize: 11, marginTop: 2, fontFamily: focused ? "Inter_700Bold" : "Inter_500Medium" }}
+            style={{ color, fontSize: 11, marginTop: 2, fontFamily: focused ? "GoogleSans_700Bold" : "GoogleSans_500Medium" }}
           >
             {children}
           </Txt>

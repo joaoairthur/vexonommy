@@ -86,7 +86,7 @@ export function EditorMeta() {
           accessibilityLabel="Valor da meta da reserva, em reais"
           placeholder="0,00"
           placeholderTextColor={theme.muted}
-          className="ml-2 flex-1 py-3 font-inter-bold text-2xl text-ink"
+          className="ml-2 flex-1 py-3 font-sans-bold text-2xl text-ink"
         />
       </View>
       {erroValor ? (
@@ -128,7 +128,7 @@ export function EditorMeta() {
           placeholderTextColor={theme.muted}
           accessibilityLabel="Mês e ano para atingir a meta, no formato mês barra ano"
           style={{ minWidth: 0 }}
-          className={`flex-1 rounded-2xl bg-surface-2 px-4 py-3.5 font-inter-semibold text-base text-ink ${erroMes ? "border border-expense" : ""}`}
+          className={`flex-1 rounded-2xl bg-surface-2 px-4 py-3.5 font-sans-semibold text-base text-ink ${erroMes ? "border border-expense" : ""}`}
         />
         {reserva.metaMes ? (
           <Pressable

@@ -10,3 +10,7 @@ export function useDesktop() {
   const { width } = useWindowDimensions();
   return Platform.OS === "web" && width >= 900;
 }
+
+/** Web com mouse (computador). Na web do celular é false: lá vale o toque. */
+export const temMouse =
+  Platform.OS === "web" && typeof window !== "undefined" && !!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;

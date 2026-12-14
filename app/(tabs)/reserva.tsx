@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { PencilLine } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
+import { Pote } from "../../components/Pote";
 import { Screen } from "../../components/Screen";
 import { Avatar, Bar, Card, Chip, SectionHeader, Txt } from "../../components/ui";
 import { brl, monthLabel, shortDate, parseValor } from "../../lib/format";
@@ -31,7 +32,7 @@ function SaldoManual({ who, atual, onFechar }: { who: Who; atual: number; onFech
         keyboardType="decimal-pad"
         autoFocus
         accessibilityLabel={`Saldo atual de ${nomes[who]}`}
-        className="rounded-xl bg-surface-2 px-3 py-2.5 font-inter-semibold text-base text-ink"
+        className="rounded-xl bg-surface-2 px-3 py-2.5 font-sans-semibold text-base text-ink"
       />
       <View className="mt-2 flex-row gap-2">
         <Pressable
@@ -65,6 +66,7 @@ export default function Reserva() {
   const { reserva, addAporte, nomes, me } = useStore();
   const [quem, setQuem] = useState<Who>(me);
   const [editando, setEditando] = useState<Who | null>(null);
+  const [moedas, setMoedas] = useState({ gatilho: 0, quantas: 1 });
   const falta = Math.max(0, reserva.meta - reserva.saldo);
 
   return (
@@ -139,24 +141,34 @@ export default function Reserva() {
       </View>
 
       <SectionHeader title="Guardar agora" />
-      <View className="mb-3 flex-row gap-2">
-        {(["eu", "esposa"] as const).map((w) => (
-          <Chip key={w} label={nomes[w]} active={quem === w} onPress={() => setQuem(w)} />
-        ))}
-      </View>
-      <View className="flex-row flex-wrap gap-2">
-        {VALORES.map((v) => (
-          <Pressable
-            key={v}
-            onPress={() => addAporte(v, quem)}
-            accessibilityRole="button"
-            accessibilityLabel={`Guardar ${brl(v)}`}
-            className="rounded-full bg-surface-2 px-5 py-3"
-          >
-            <Txt w="semibold">+ {brl(v)}</Txt>
-          </Pressable>
-        ))}
-      </View>
+      <Card className="flex-row items-center">
+        <Pote progresso={reserva.progresso} gatilho={moedas.gatilho} quantas={moedas.quantas} />
+        <View className="ml-4 flex-1">
+          <View className="mb-3 flex-row flex-wrap gap-2">
+            {(["eu", "esposa"] as const).map((w) => (
+              <Chip key={w} label={nomes[w]} active={quem === w} onPress={() => setQuem(w)} />
+            ))}
+          </View>
+          <View className="flex-row flex-wrap gap-2">
+            {VALORES.map((v) => (
+              <Pressable
+                key={v}
+                onPress={() => {
+                  setMoedas((m) => ({ gatilho: m.gatilho + 1, quantas: v >= 1000 ? 4 : v >= 500 ? 3 : v >= 250 ? 2 : 1 }));
+                  addAporte(v, quem);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Guardar ${brl(v)}`}
+                className="rounded-full bg-surface-2 px-4 py-3"
+              >
+                <Txt w="semibold" className="text-sm">
+                  + {brl(v)}
+                </Txt>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      </Card>
 
       <SectionHeader title="Histórico" />
       {reserva.aportes.map((a) => (

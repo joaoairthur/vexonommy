@@ -213,28 +213,28 @@ export function FlappyGato({ largura }: { largura: number }) {
         </G>
 
         {/* placar */}
-        <SvgText x={largura / 2} y={58} fill="#fff" fontSize={44} fontFamily="Inter_700Bold" textAnchor="middle" opacity={fase === "pronto" ? 0 : 1}>
+        <SvgText x={largura / 2} y={58} fill="#fff" fontSize={44} fontFamily="GoogleSans_700Bold" textAnchor="middle" opacity={fase === "pronto" ? 0 : 1}>
           {s.pontos}
         </SvgText>
-        <SvgText x={largura - 18} y={30} fill="#9894AA" fontSize={12} fontFamily="Inter_500Medium" textAnchor="end">
+        <SvgText x={largura - 18} y={30} fill="#9894AA" fontSize={12} fontFamily="GoogleSans_500Medium" textAnchor="end">
           {`recorde ${recorde}`}
         </SvgText>
 
         {fase === "pronto" ? (
-          <SvgText x={largura / 2} y={ALTURA - 46} fill="#C99BFF" fontSize={15} fontFamily="Inter_600SemiBold" textAnchor="middle">
+          <SvgText x={largura / 2} y={ALTURA - 46} fill="#C99BFF" fontSize={15} fontFamily="GoogleSans_600SemiBold" textAnchor="middle">
             {Platform.OS === "web" ? "Toque ou aperte espaço para voar" : "Toque para voar"}
           </SvgText>
         ) : null}
         {fase === "fim" ? (
           <G>
             <Rect x={largura / 2 - 130} y={ALTURA / 2 - 62} width={260} height={124} rx={22} fill="#131219" opacity={0.94} />
-            <SvgText x={largura / 2} y={ALTURA / 2 - 22} fill="#fff" fontSize={20} fontFamily="Inter_700Bold" textAnchor="middle">
+            <SvgText x={largura / 2} y={ALTURA / 2 - 22} fill="#fff" fontSize={20} fontFamily="GoogleSans_700Bold" textAnchor="middle">
               {s.pontos >= recorde && s.pontos > 0 ? "Novo recorde!" : "Ops, bateu!"}
             </SvgText>
-            <SvgText x={largura / 2} y={ALTURA / 2 + 6} fill="#9894AA" fontSize={14} fontFamily="Inter_500Medium" textAnchor="middle">
+            <SvgText x={largura / 2} y={ALTURA / 2 + 6} fill="#9894AA" fontSize={14} fontFamily="GoogleSans_500Medium" textAnchor="middle">
               {`${s.pontos} ${s.pontos === 1 ? "moeda" : "moedas"} · recorde ${recorde}`}
             </SvgText>
-            <SvgText x={largura / 2} y={ALTURA / 2 + 36} fill="#C99BFF" fontSize={14} fontFamily="Inter_600SemiBold" textAnchor="middle">
+            <SvgText x={largura / 2} y={ALTURA / 2 + 36} fill="#C99BFF" fontSize={14} fontFamily="GoogleSans_600SemiBold" textAnchor="middle">
               Toque para jogar de novo
             </SvgText>
           </G>

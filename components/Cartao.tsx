@@ -6,6 +6,7 @@ import { bancoDoNome, bancoPorId, BANCOS, type Banco } from "../lib/bancos";
 import { brl } from "../lib/format";
 import { useStore } from "../lib/store";
 import type { Card } from "../lib/types";
+import { Inclinavel } from "./Inclinavel";
 import { Txt } from "./ui";
 
 const OUTRO = BANCOS[BANCOS.length - 1];
@@ -87,11 +88,12 @@ export function CartaoTile({
   const tintaTile = textoLegivel(b0.cor, b0.cor2);
   const b = bancoDoCartao(card);
   return (
-    <Pressable
+    <Inclinavel
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!ativo }}
       accessibilityLabel={`${card.nome}, ${brl(total)}`}
+      raio={22}
       style={{
         width: largura,
         borderRadius: 22,
@@ -124,7 +126,7 @@ export function CartaoTile({
           </Txt>
         </View>
       </LinearGradient>
-    </Pressable>
+    </Inclinavel>
   );
 }
 

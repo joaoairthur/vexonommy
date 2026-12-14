@@ -5,10 +5,10 @@ import { useStore } from "../lib/store";
 import type { Who } from "../lib/types";
 
 const family = {
-  regular: "font-inter",
-  medium: "font-inter-medium",
-  semibold: "font-inter-semibold",
-  bold: "font-inter-bold",
+  regular: "font-sans",
+  medium: "font-sans-medium",
+  semibold: "font-sans-semibold",
+  bold: "font-sans-bold",
 } as const;
 
 const tones = {
@@ -27,7 +27,7 @@ interface TxtProps extends TextProps {
   className?: string;
 }
 
-/** Texto com a família Inter e cores semânticas do design system. */
+/** Texto com a família Google Sans e cores semânticas do design system. */
 export function Txt({ w = "regular", tone = "ink", className = "", ...rest }: TxtProps) {
   return <Text {...rest} className={`${family[w]} ${tones[tone]} ${className}`} />;
 }

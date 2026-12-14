@@ -1,12 +1,12 @@
 import type React from "react";
 import "../global.css";
 import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
+  GoogleSans_400Regular,
+  GoogleSans_500Medium,
+  GoogleSans_600SemiBold,
+  GoogleSans_700Bold,
   useFonts,
-} from "@expo-google-fonts/inter";
+} from "@expo-google-fonts/google-sans";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { NovaSenha } from "../components/LoginEmail";
 import { StatusBar } from "expo-status-bar";
@@ -105,7 +105,7 @@ function BarraStatus() {
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  const [loaded] = useFonts({ GoogleSans_400Regular, GoogleSans_500Medium, GoogleSans_600SemiBold, GoogleSans_700Bold });
   if (!loaded) return null;
 
   return (

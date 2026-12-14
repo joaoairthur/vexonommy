@@ -20,7 +20,7 @@ export function Field({
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={theme.muted}
-        className={`rounded-2xl px-4 py-3.5 font-inter text-base text-ink ${sobreCinza ? "border border-line bg-surface" : "bg-surface-2"}`}
+        className={`rounded-2xl px-4 py-3.5 font-sans text-base text-ink ${sobreCinza ? "border border-line bg-surface" : "bg-surface-2"}`}
         {...rest}
       />
     </View>

@@ -78,7 +78,7 @@ export function EntrarEmOutroEspaco() {
         placeholder="Código do convite"
         placeholderTextColor={theme.muted}
         accessibilityLabel="Código do convite da outra pessoa"
-        className="mt-3 rounded-2xl bg-surface-2 px-4 py-3.5 font-inter-bold text-lg tracking-widest text-ink"
+        className="mt-3 rounded-2xl bg-surface-2 px-4 py-3.5 font-sans-bold text-lg tracking-widest text-ink"
       />
       {erro ? (
         <Txt tone="expense" className="mt-2 text-xs" accessibilityLiveRegion="polite">
