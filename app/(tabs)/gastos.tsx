@@ -10,6 +10,7 @@ import { Divisao } from "../../components/Divisao";
 import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { PessoaFilter } from "../../components/PessoaFilter";
 import { Screen } from "../../components/Screen";
+import { useDesktop } from "../../lib/layout";
 import { BillRow, TxRow } from "../../components/rows";
 import { Bar, Card, Chip, SectionHeader, Txt } from "../../components/ui";
 import { brl, monthLabel, parseValor } from "../../lib/format";
@@ -172,6 +173,7 @@ function AcoesLancamento({ t, onFim, onMovida }: { t: Transaction; onFim: () => 
 }
 
 export default function Gastos() {
+  const desktop = useDesktop();
   const s = useStore();
   const router = useRouter();
   const [aba, setAba] = useState<Aba>("cartoes");
@@ -232,8 +234,14 @@ export default function Gastos() {
       {aba === "cartoes" ? (
         <>
           <SectionHeader title="Seus cartões" action="+ Cartão" onAction={() => router.push("/ajustes")} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }}>
-            <View className="flex-row gap-3 px-5">
+          {/* respiro em volta: o cartão inclina e cresce um pouco ao passar o mouse, sem ser cortado */}
+          <ScrollView
+            horizontal={!desktop}
+            showsHorizontalScrollIndicator={false}
+            style={desktop ? { marginHorizontal: -8 } : { marginHorizontal: -20 }}
+            contentContainerStyle={{ paddingVertical: 10 }}
+          >
+            <View className={desktop ? "flex-row flex-wrap gap-4 px-2" : "flex-row gap-3 px-5"}>
               {cartoes.map(({ card, total, count }) => (
                 <CartaoTile
                   key={card.id}

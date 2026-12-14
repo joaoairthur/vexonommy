@@ -74,6 +74,7 @@ export function CartaoTile({
   ativo,
   onPress,
   largura = 200,
+  valorNoTopo,
 }: {
   card: Card;
   total: number;
@@ -81,6 +82,8 @@ export function CartaoTile({
   ativo?: boolean;
   onPress?: () => void;
   largura?: number;
+  /** mostra o total também ao lado do nome (na carteira, onde só o topo do cartão aparece) */
+  valorNoTopo?: boolean;
 }) {
   const { nomes } = useStore();
   const { theme } = useTheme();
@@ -112,6 +115,11 @@ export function CartaoTile({
           <Txt w="semibold" className="ml-2 flex-1" style={{ color: tintaTile }} numberOfLines={1}>
             {card.nome}
           </Txt>
+          {valorNoTopo ? (
+            <Txt w="bold" className="ml-2" style={{ color: tintaTile }} numberOfLines={1}>
+              {brl(total)}
+            </Txt>
+          ) : null}
         </View>
         <View className="flex-1" />
         <Txt w="bold" className="text-xl" style={{ color: tintaTile }} numberOfLines={1} adjustsFontSizeToFit>
@@ -143,6 +151,7 @@ export function SemCartaoTile({
   ativo?: boolean;
   onPress?: () => void;
   largura?: number;
+  valorNoTopo?: boolean;
 }) {
   const { theme } = useTheme();
   return (
