@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { ScanLine, Settings } from "lucide-react-native";
-import { Image, Pressable, View } from "react-native";
+import { Image, Pressable, ScrollView, View } from "react-native";
 import { CartaoTile, SemCartaoTile } from "../../components/Cartao";
 import { InstalarApp } from "../../components/InstalarApp";
 import { Carteira } from "../../components/Carteira";
@@ -17,6 +17,7 @@ import { useStore } from "../../lib/store";
 import { useTheme } from "../../lib/theme";
 
 const LARGURA_CARTAO = 280;
+const LARGURA_CARTAO_CELULAR = 250;
 
 export default function Inicio() {
   const { theme } = useTheme();
@@ -24,6 +25,22 @@ export default function Inicio() {
   const s = useStore();
   const router = useRouter();
   const desktop = useDesktop();
+  const tiles = (largura: number) => [
+    ...s.porCartao.map(({ card, total, count }) => (
+      <CartaoTile key={card.id} card={card} total={total} count={count} largura={largura} onPress={() => router.navigate("/gastos")} />
+    )),
+    ...(s.semCartao.length
+      ? [
+          <SemCartaoTile
+            key="sem-cartao"
+            largura={largura}
+            total={s.semCartao.reduce((x, t) => x + t.amount, 0)}
+            count={s.semCartao.length}
+            onPress={() => router.navigate("/gastos")}
+          />,
+        ]
+      : []),
+  ];
   const pendentes = s.bills.filter((b) => !b.paid);
   const maior = Math.max(s.porPessoa.eu, s.porPessoa.esposa, 1);
 
@@ -145,19 +162,22 @@ export default function Inicio() {
           {s.porCartao.length ? (
             <>
               <SectionHeader title="Cartões" action="Ver por cartão" onAction={() => router.navigate("/gastos")} />
-              <Carteira altura={LARGURA_CARTAO * 0.6 + 4}>
-                {s.porCartao.map(({ card, total, count }) => (
-                  <CartaoTile key={card.id} card={card} total={total} count={count} largura={LARGURA_CARTAO} onPress={() => router.navigate("/gastos")} />
-                ))}
-                {s.semCartao.length ? (
-                  <SemCartaoTile
-                    largura={LARGURA_CARTAO}
-                    total={s.semCartao.reduce((x, t) => x + t.amount, 0)}
-                    count={s.semCartao.length}
-                    onPress={() => router.navigate("/gastos")}
-                  />
-                ) : null}
-              </Carteira>
+              {desktop ? (
+                <Carteira altura={LARGURA_CARTAO * 0.6 + 4}>{tiles(LARGURA_CARTAO)}</Carteira>
+              ) : (
+                // celular: deslizar para os lados, um cartão por vez, com o próximo aparecendo na borda
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  snapToInterval={LARGURA_CARTAO_CELULAR + 12}
+                  snapToAlignment="start"
+                  decelerationRate="fast"
+                  style={{ marginHorizontal: -20 }}
+                  contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 10, gap: 12 }}
+                >
+                  {tiles(LARGURA_CARTAO_CELULAR)}
+                </ScrollView>
+              )}
             </>
           ) : (
             <Card className="mt-6">
