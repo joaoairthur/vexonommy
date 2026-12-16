@@ -49,5 +49,10 @@
     "web": "expo start --web",
     "build:web": "expo export --platform web && node scripts/pwa.js"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.13"
+    }
+  }
 }
