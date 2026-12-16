@@ -67,7 +67,7 @@ export function LoginEmail() {
       />
       {etapa !== "esqueci" ? (
         <Field
-          label={etapa === "criar" ? "Senha (8+ caracteres, letras e números)" : "Senha"}
+          label={etapa === "criar" ? "Senha (10+ caracteres, maiúscula, minúscula e número)" : "Senha"}
           value={senha}
           onChangeText={setSenha}
           secureTextEntry
@@ -131,7 +131,7 @@ export function NovaSenha() {
         Crie uma nova senha
       </Txt>
       <Txt tone="muted" className="mb-5 text-sm">
-        Use 8+ caracteres com letras e números, e que você não use em outro lugar.
+        Use 10+ caracteres, com letra maiúscula, minúscula e número, e que você não use em outro lugar.
       </Txt>
       <Field
         label="Nova senha"

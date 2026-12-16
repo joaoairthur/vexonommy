@@ -76,13 +76,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (c === "invalid_credentials" || m.includes("invalid login")) return "E-mail ou senha incorretos.";
     if (c === "email_not_confirmed") return "Confirme seu e-mail pelo link que enviamos antes de entrar.";
     if (c === "weak_password" || m.includes("password"))
-      return "Senha fraca ou já vazada na internet. Use 8+ caracteres com letras e números, e que você não use em outro lugar.";
+      return "Senha fraca. Use 10+ caracteres, com letra maiúscula, minúscula e número, e que você não use em outro lugar.";
     if (c === "over_request_rate_limit" || c === "over_email_send_rate_limit" || m.includes("rate"))
       return "Muitas tentativas. Espere alguns minutos e tente de novo.";
     return "Não deu certo agora. Tente de novo.";
   }
 
-  const senhaValida = (s: string) => s.length >= 8 && /[a-zA-Z]/.test(s) && /\d/.test(s);
+  const senhaValida = (s: string) => s.length >= 10 && /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s);
 
   async function entrarComEmail(email: string, senha: string) {
     if (!supabase) return "Login indisponível.";
@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function criarContaComEmail(nome: string, email: string, senha: string) {
     if (!supabase) return "Login indisponível.";
-    if (!senhaValida(senha)) return "A senha precisa ter 8+ caracteres, com letras e números.";
+    if (!senhaValida(senha)) return "A senha precisa ter 10+ caracteres, com letra maiúscula, minúscula e número.";
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password: senha,
@@ -112,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function trocarSenha(senha: string) {
     if (!supabase) return "Login indisponível.";
-    if (!senhaValida(senha)) return "A senha precisa ter 8+ caracteres, com letras e números.";
+    if (!senhaValida(senha)) return "A senha precisa ter 10+ caracteres, com letra maiúscula, minúscula e número.";
     const { error } = await supabase.auth.updateUser({ password: senha });
     if (!error) setRecuperando(false);
     return traduzir(error);
