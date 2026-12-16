@@ -27,7 +27,14 @@ export default function Inicio() {
   const desktop = useDesktop();
   const tiles = (largura: number) => [
     ...s.porCartao.map(({ card, total, count }) => (
-      <CartaoTile key={card.id} card={card} total={total} count={count} largura={largura} onPress={() => router.navigate("/gastos")} />
+      <CartaoTile
+        key={card.id}
+        card={card}
+        total={total}
+        count={count}
+        largura={largura}
+        onPress={() => router.navigate({ pathname: "/gastos", params: { cartao: card.id } })}
+      />
     )),
     ...(s.semCartao.length
       ? [
@@ -36,7 +43,7 @@ export default function Inicio() {
             largura={largura}
             total={s.semCartao.reduce((x, t) => x + t.amount, 0)}
             count={s.semCartao.length}
-            onPress={() => router.navigate("/gastos")}
+            onPress={() => router.navigate({ pathname: "/gastos", params: { cartao: "__sem__" } })}
           />,
         ]
       : []),
@@ -194,7 +201,11 @@ export default function Inicio() {
             </Card>
           )}
 
-          <SectionHeader title="Últimos lançamentos" action="Ver todos" onAction={() => router.navigate("/gastos")} />
+          <SectionHeader
+                title={`Lançamentos · ${brl(s.totalCartoes)}`}
+                action={s.items.length > 4 ? `Ver todos (${s.items.length})` : "Ver todos"}
+                onAction={() => router.navigate("/gastos")}
+              />
           {s.items.slice(0, 4).map((t) => (
             <TxRow key={t.id} t={t} />
           ))}

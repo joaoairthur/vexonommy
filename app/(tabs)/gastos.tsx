@@ -1,8 +1,8 @@
 import { Field } from "../../components/form";
 import { useTheme } from "../../lib/theme";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Trash2 } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { CartaoTile, SeloCartao, SemCartaoTile } from "../../components/Cartao";
 import { CategoryIcon } from "../../components/CategoryIcon";
@@ -202,6 +202,16 @@ export default function Gastos() {
   const cats = [...porCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   const escolher = (id: string) => (setCartao(cartao === id ? "todos" : id), setAberto(null));
+
+  // vindo do Início: abre já no cartão tocado
+  const params = useLocalSearchParams<{ cartao?: string }>();
+  useEffect(() => {
+    if (!params.cartao) return;
+    setAba("cartoes");
+    setCartao(params.cartao);
+    setAberto(null);
+    router.setParams({ cartao: undefined });
+  }, [params.cartao]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Screen title="Gastos">
