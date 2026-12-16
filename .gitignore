@@ -42,3 +42,9 @@ yarn-error.*
 /android
 
 .env
+
+# chaves e variáveis de ambiente: ficam só na Vercel e na máquina local
+.env
+.env.local
+.env.production
+.env.*.local
