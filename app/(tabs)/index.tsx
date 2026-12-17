@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { Handshake, Receipt, ScanLine, Settings } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { IconeGato } from "../../components/IconeGato";
-import { Ilustracao3DEsfera, Ilustracao3DInicio } from "../../components/Ilustracao3D";
+import { Ilustracao3DInicio } from "../../components/Ilustracao3D";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { CartaoTile, SemCartaoTile } from "../../components/Cartao";
 import { InstalarApp } from "../../components/InstalarApp";
@@ -408,7 +408,7 @@ function HeroPastel() {
             accessibilityRole="button"
             onPress={() => router.navigate("/gastos")}
             className="overflow-hidden rounded-[28px] p-4 active:opacity-90"
-            style={{ backgroundColor: azul, minHeight: 178 }}
+            style={{ backgroundColor: azul, minHeight: 150 }}
           >
             <Etiqueta texto={pendentes ? `${pendentes} pendente${pendentes > 1 ? "s" : ""}` : "Em dia"} />
             <Txt w="semibold" className="mt-3 text-xl" style={{ color: TINTA, letterSpacing: -0.4 }}>
@@ -417,12 +417,9 @@ function HeroPastel() {
             <Txt className="text-xs" style={{ color: TINTA_SUAVE }}>
               {pendentes ? "a pagar" : "fixas do mês"}
             </Txt>
-            <Txt w="bold" className="mt-1 text-base" style={{ color: TINTA, maxWidth: "70%" }} numberOfLines={1} adjustsFontSizeToFit>
+            <Txt w="bold" className="mt-1 text-base" style={{ color: TINTA }} numberOfLines={1} adjustsFontSizeToFit>
               {brl(pendentes ? s.contasPendentes : s.totalContas)}
             </Txt>
-            <View pointerEvents="box-none" style={{ position: "absolute", right: -8, bottom: -8 }}>
-              <Ilustracao3DEsfera size={68} />
-            </View>
           </Pressable>
           <View className="flex-row justify-around rounded-[28px] px-1 py-4" style={{ backgroundColor: rosa }}>
             {atalho("Importar", <ScanLine size={20} color={TINTA} />, "/importar")}
