@@ -75,9 +75,10 @@ export default function Reserva() {
 
   return (
     <Screen title="Reserva" sobre="Reserva de emergência" tela="reserva">
+      <View style={{ paddingTop: theme.pastel ? 0 : 76 }}>
       <LinearGradient colors={theme.pastel ? [theme.pastel.blocos[1], theme.pastel.blocos[1], "#FFB347"] : theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
         {theme.pastel ? (
-          <View pointerEvents="none" style={{ position: "absolute", right: -6, top: -22 }}>
+          <View pointerEvents="box-none" style={{ position: "absolute", right: -6, top: -22 }}>
             <Ilustracao3DReserva size={130} />
           </View>
         ) : null}
@@ -121,6 +122,12 @@ export default function Reserva() {
           </View>
         ) : null}
       </LinearGradient>
+      {theme.pastel ? null : (
+        <View pointerEvents="box-none" style={{ position: "absolute", right: 18, top: 0 }}>
+          <Ilustracao3DReserva size={96} />
+        </View>
+      )}
+      </View>
 
       <SectionHeader title="Quanto cada um guardou" />
       <View className="flex-row gap-3">
