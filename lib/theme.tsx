@@ -4,7 +4,9 @@ import { Platform, useColorScheme, View } from "react-native";
 import { vars } from "nativewind";
 import type { Who } from "./types";
 
-export type ThemeName = "neon" | "violeta";
+export type ThemeName = "pastel" | "neon" | "violeta";
+/** telas que ganham um fundo próprio no tema pastel */
+export type Tela = "inicio" | "gastos" | "graficos" | "reserva" | "importar";
 /** claro, escuro ou seguir o aparelho */
 export type Modo = "sistema" | "claro" | "escuro";
 
@@ -27,6 +29,14 @@ export interface Theme {
   pessoa: Record<Who, string>;
   /** true no modo claro */
   claro?: boolean;
+  /** tema pastel: fundos coloridos por tela, destaques em amarelo e preto */
+  pastel?: {
+    telas: Record<Tela, string>;
+    /** amarelo do cartão principal */
+    destaque: string;
+    /** cores de fundo dos blocos (lavanda, pêssego, menta, azul) */
+    blocos: [string, string, string, string];
+  };
 }
 
 /** "126 34 206" -> "#7E22CE" (hex aceita sufixo de transparência, ex. #7E22CE33) */
@@ -63,6 +73,39 @@ function versaoClara(t: Theme, primario: string, primarioTexto: string, eu: stri
 }
 
 export const themes: Record<ThemeName, Theme> = {
+  pastel: {
+    label: "Pastel",
+    claro: true,
+    vars: {
+      "--bg": "243 243 240",
+      "--surface": "255 255 255",
+      "--surface-2": "236 236 231",
+      "--line": "222 222 216",
+      "--primary": "17 17 17",
+      "--primary-soft": "17 17 17",
+      "--primary-deep": "0 0 0",
+      "--ink": "17 17 17",
+      "--muted": "102 102 96",
+      "--income": "22 128 61",
+      "--expense": "17 17 17",
+      "--eu": "143 140 224",
+      "--esposa": "240 170 92",
+    },
+    hero: ["#F7EF4F", "#F7EF4F", "#F2E63A"],
+    primary: "#111111",
+    accent: "#111111",
+    ink: "#111111",
+    muted: "#666660",
+    bg: "#F3F3F0",
+    surface: "#FFFFFF",
+    soft: "#111111",
+    pessoa: { eu: "#8F8CE0", esposa: "#F0AA5C" },
+    pastel: {
+      telas: { inicio: "#F3F3F0", gastos: "#C9C8F0", graficos: "#CBEAEE", reserva: "#D4EEE2", importar: "#F7EF4F" },
+      destaque: "#F7EF4F",
+      blocos: ["#BDBBEB", "#F6DDBA", "#D4EEE2", "#CBEAEE"],
+    },
+  },
   neon: {
     label: "Neon",
     vars: {
@@ -120,6 +163,7 @@ export const themes: Record<ThemeName, Theme> = {
 };
 
 const claros: Record<ThemeName, Theme> = {
+  pastel: themes.pastel,
   neon: versaoClara(themes.neon, "126 34 206", "126 34 206", "126 34 206", "178 58 10"),
   violeta: versaoClara(themes.violeta, "109 40 217", "91 33 182", "91 33 182", "190 24 93"),
 };
@@ -139,10 +183,11 @@ interface ThemeCtx {
 const Ctx = createContext<ThemeCtx | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [name, setNameState] = useState<ThemeName>("neon");
+  const [name, setNameState] = useState<ThemeName>("pastel");
   const [modo, setModoState] = useState<Modo>("sistema");
   const doAparelho = useColorScheme(); // "light" | "dark" | null
-  const claro = modo === "claro" || (modo === "sistema" && doAparelho === "light");
+  // o pastel é só claro
+  const claro = name === "pastel" || modo === "claro" || (modo === "sistema" && doAparelho === "light");
   const theme = claro ? claros[name] : themes[name];
 
   useEffect(() => {

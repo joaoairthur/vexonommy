@@ -1,6 +1,8 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { ScanLine, Settings } from "lucide-react-native";
+import { Handshake, Receipt, ScanLine, Settings } from "lucide-react-native";
+import type { ReactNode } from "react";
+import { IconeGato } from "../../components/IconeGato";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { CartaoTile, SemCartaoTile } from "../../components/Cartao";
 import { InstalarApp } from "../../components/InstalarApp";
@@ -9,7 +11,7 @@ import { ConviteCard } from "../../components/ConviteCard";
 import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { Screen } from "../../components/Screen";
 import { BillRow, TxRow } from "../../components/rows";
-import { Avatar, Bar, Card, SectionHeader, Txt } from "../../components/ui";
+import { Avatar, Bar, Card, SectionHeader, Txt, Valor } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
 import { brl } from "../../lib/format";
 import { useDesktop } from "../../lib/layout";
@@ -51,9 +53,12 @@ export default function Inicio() {
   const pendentes = s.bills.filter((b) => !b.paid);
   const maior = Math.max(s.porPessoa.eu, s.porPessoa.esposa, 1);
 
+  const pastel = theme.pastel;
+  const outro = s.nomes[s.me === "eu" ? "esposa" : "eu"];
+
   return (
-    <Screen larga>
-      {desktop ? null : (
+    <Screen larga tela="inicio">
+      {desktop || pastel ? null : (
         <View className="mb-4 flex-row items-center">
           {/* fundo preto redondo: o traço neon do gatinho aparece bem no modo claro e no escuro */}
           <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-full" style={{ backgroundColor: "#0B0A10" }}>
@@ -75,6 +80,36 @@ export default function Inicio() {
 
       <View className={desktop ? "flex-row items-start gap-8" : ""}>
         <View className={desktop ? "flex-1" : ""}>
+          {pastel ? (
+            <View className="mb-4">
+              <View className="mb-5 flex-row items-center">
+                {desktop ? null : (
+                  <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-full" style={{ backgroundColor: "#0B0A10" }}>
+                    <Image source={require("../../assets/mascot.png")} style={{ width: 36, height: 36 }} resizeMode="contain" accessibilityLabel="vexonommy" />
+                  </View>
+                )}
+                <View className="flex-1" />
+                {desktop ? null : (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => router.push("/ajustes")}
+                    accessibilityLabel="Ajustes"
+                    className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-surface-2"
+                  >
+                    <Settings size={20} color={theme.ink} />
+                  </Pressable>
+                )}
+                <Avatar who={s.me} size={44} />
+              </View>
+              <Txt tone="muted" className="text-sm">
+                Olá, {user?.nome}
+                {s.parceiroAtivo ? ` · você e ${outro}` : ""}
+              </Txt>
+              <Txt w="bold" className="text-[40px] leading-[44px]" style={{ letterSpacing: -1.5 }}>
+                Resumo do mês
+              </Txt>
+            </View>
+          ) : (
           <View className="mb-4 flex-row items-center">
             <Avatar who={s.me} size={44} />
             <View className="ml-3 flex-1">
@@ -88,6 +123,7 @@ export default function Inicio() {
               </Txt>
             </View>
           </View>
+          )}
 
           <InstalarApp dispensavel />
           {!s.parceiroAtivo ? (
@@ -96,6 +132,10 @@ export default function Inicio() {
             </View>
           ) : null}
 
+          {pastel ? (
+            <HeroPastel />
+          ) : (
+          <>
           <LinearGradient colors={theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
             <MonthSwitcher />
             <View className="items-center py-6">
@@ -151,6 +191,8 @@ export default function Inicio() {
               Importar print da fatura
             </Txt>
           </Pressable>
+          </>
+          )}
         </View>
         <View className={desktop ? "flex-1" : ""}>
           {s.bills.length ? (
@@ -217,5 +259,129 @@ export default function Inicio() {
         </View>
       </View>
     </Screen>
+  );
+}
+
+/** Botão redondo preto com rótulo embaixo, como nos cartões de saldo. */
+function Acao({ rotulo, icone, onPress }: { rotulo: string; icone: ReactNode; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={onPress} className="items-center active:opacity-80">
+      <View className="h-14 w-14 items-center justify-center rounded-full" style={{ backgroundColor: "#111" }}>
+        {icone}
+      </View>
+      <Txt w="medium" className="mt-1.5 text-xs" style={{ color: "#111" }}>
+        {rotulo}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/** Bloco colorido da grade do Início (tema pastel). */
+function Bloco({
+  cor,
+  icone,
+  titulo,
+  valor,
+  detalhe,
+  onPress,
+}: {
+  cor: string;
+  icone: ReactNode;
+  titulo: string;
+  valor?: string;
+  detalhe?: string;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole={onPress ? "button" : undefined}
+      disabled={!onPress}
+      onPress={onPress}
+      className="flex-1 rounded-[24px] p-4 active:opacity-90"
+      style={{ backgroundColor: cor, minHeight: 136 }}
+    >
+      <View className="h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: "rgba(255,255,255,0.6)" }}>
+        {icone}
+      </View>
+      <View className="flex-1" />
+      <Txt w="medium" className="mt-3 text-sm" style={{ color: "#111" }} numberOfLines={2}>
+        {titulo}
+      </Txt>
+      {valor ? (
+        <Txt w="bold" className="text-lg" style={{ color: "#111" }} numberOfLines={1} adjustsFontSizeToFit>
+          {valor}
+        </Txt>
+      ) : null}
+      {detalhe ? (
+        <Txt className="text-xs" style={{ color: "#111", opacity: 0.6 }} numberOfLines={2}>
+          {detalhe}
+        </Txt>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** Cartão principal no tema pastel: amarelo, valor grande com centavos apagados e ações redondas. */
+function HeroPastel() {
+  const { theme } = useTheme();
+  const s = useStore();
+  const router = useRouter();
+  const p = theme.pastel!;
+  const tinta = "#111";
+  const [lavanda, pessego, menta, azul] = p.blocos;
+  const pendentes = s.bills.filter((b) => !b.paid).length;
+  return (
+    <View>
+      <View className="rounded-[32px] p-5" style={{ backgroundColor: p.destaque }}>
+        <View className="rounded-full p-1" style={{ backgroundColor: "rgba(0,0,0,0.06)" }}>
+          <MonthSwitcher onDark={false} fundoBotao="bg-white/70" />
+        </View>
+        <View className="items-center pb-5 pt-6">
+          <Txt className="text-sm" style={{ color: tinta, opacity: 0.65 }}>
+            Gasto total de vocês
+          </Txt>
+          <Valor n={s.total} className="mt-1 text-[52px] leading-[60px]" cor={tinta} apagado="rgba(17,17,17,0.38)" />
+          <Txt className="mt-1 text-xs" style={{ color: tinta, opacity: 0.65 }}>
+            Cartões {brl(s.totalCartoes)} · Contas fixas {brl(s.totalContas)}
+          </Txt>
+        </View>
+        <View className="flex-row justify-center gap-8">
+          <Acao rotulo="Importar" icone={<ScanLine size={22} color={p.destaque} />} onPress={() => router.navigate("/importar")} />
+          <Acao rotulo="Gastos" icone={<Receipt size={22} color={p.destaque} />} onPress={() => router.navigate("/gastos")} />
+          <Acao rotulo="Reserva" icone={<IconeGato size={23} color={p.destaque} />} onPress={() => router.navigate("/reserva")} />
+        </View>
+      </View>
+
+      <View className="mt-3 flex-row gap-3">
+        {(["eu", "esposa"] as const).map((who, i) => (
+          <Bloco
+            key={who}
+            cor={i === 0 ? lavanda : pessego}
+            icone={<Avatar who={who} size={28} />}
+            titulo={`Gasto de ${s.nomes[who]}`}
+            valor={brl(s.porPessoa[who])}
+          />
+        ))}
+      </View>
+      <View className="mt-3 flex-row gap-3">
+        <Bloco
+          cor={menta}
+          icone={<Handshake size={20} color={tinta} />}
+          titulo="Acerto do mês"
+          detalhe={
+            s.acerto
+              ? `${s.nomes[s.acerto.de]} repassa ${brl(s.acerto.valor)} para ${s.nomes[s.acerto.para]}`
+              : "Tudo certo, ninguém deve nada"
+          }
+        />
+        <Bloco
+          cor={azul}
+          icone={<Receipt size={20} color={tinta} />}
+          titulo={pendentes ? `Contas a pagar (${pendentes})` : "Contas fixas"}
+          valor={brl(pendentes ? s.contasPendentes : s.totalContas)}
+          onPress={() => router.navigate("/gastos")}
+        />
+      </View>
+    </View>
   );
 }

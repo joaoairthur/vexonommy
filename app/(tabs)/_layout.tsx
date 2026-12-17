@@ -13,6 +13,14 @@ import { useTheme } from "../../lib/theme";
 /** Ícone da aba: a ativa ganha pílula de fundo, traço mais grosso e texto em negrito — não depende só da cor. */
 function Aba({ focused, children }: { focused: boolean; children: ReactNode }) {
   const { theme } = useTheme();
+  if (theme.pastel)
+    // pastel: só o ícone; a aba ativa ganha um ponto preto embaixo, além do preenchimento amarelo
+    return (
+      <View style={{ alignItems: "center", justifyContent: "center", height: 34 }}>
+        {children}
+        <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 3, backgroundColor: focused ? theme.ink : "transparent" }} />
+      </View>
+    );
   return (
     <View
       style={{
@@ -35,6 +43,9 @@ export default function TabsLayout() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const desktop = useDesktop();
+  const pastel = theme.pastel;
+  /** pastel: ícone ativo preenchido de amarelo, com traço preto */
+  const preench = (focused: boolean) => (pastel && focused ? pastel.destaque : "none");
   // área segura: barrinha de gestos do iPhone e navegação do Android
   const baixo = Math.max(insets.bottom, Platform.OS === "android" ? 10 : 8);
   return (
@@ -44,16 +55,32 @@ export default function TabsLayout() {
         tabBarPosition: desktop ? "left" : "bottom",
         headerShown: false,
         sceneStyle: { backgroundColor: theme.bg },
-        tabBarActiveTintColor: theme.soft,
-        tabBarInactiveTintColor: theme.muted,
+        tabBarActiveTintColor: pastel ? theme.ink : theme.soft,
+        tabBarInactiveTintColor: pastel ? "#9A9A94" : theme.muted,
+        tabBarShowLabel: !pastel,
         tabBarStyle: {
           backgroundColor: theme.surface,
           borderTopWidth: 0,
+          ...(pastel
+            ? {
+                position: "absolute",
+                borderTopLeftRadius: 32,
+                borderTopRightRadius: 32,
+                height: 64 + baixo,
+                paddingTop: 10,
+                shadowColor: "#000",
+                shadowOpacity: 0.06,
+                shadowRadius: 20,
+                shadowOffset: { width: 0, height: -4 },
+                elevation: 12,
+              }
+            : null),
           // iPhone: a área segura já dá o respiro de baixo, então a barra fica mais baixa
           height: (Platform.OS === "android" ? 70 : 62) + baixo,
           paddingTop: 6,
           paddingBottom: baixo,
           overflow: "visible",
+          ...(pastel ? { height: 64 + baixo, paddingTop: 10 } : null),
         },
         tabBarItemStyle: { paddingVertical: 2 },
         tabBarLabelStyle: { fontSize: 11, marginTop: 2 },
@@ -70,7 +97,7 @@ export default function TabsLayout() {
         name="index"
         options={{ title: "Início", tabBarIcon: ({ color, focused }) => (
             <Aba focused={focused}>
-              <House size={22} color={color} strokeWidth={focused ? 2.6 : 1.8} />
+              <House size={22} color={color} fill={preench(focused)} strokeWidth={focused ? 2.2 : 1.8} />
             </Aba>
           ) }}
       />
@@ -78,7 +105,7 @@ export default function TabsLayout() {
         name="gastos"
         options={{ title: "Gastos", tabBarIcon: ({ color, focused }) => (
             <Aba focused={focused}>
-              <Receipt size={22} color={color} strokeWidth={focused ? 2.6 : 1.8} />
+              <Receipt size={22} color={color} fill={preench(focused)} strokeWidth={focused ? 2.2 : 1.8} />
             </Aba>
           ) }}
       />
@@ -86,7 +113,28 @@ export default function TabsLayout() {
         name="importar"
         options={{
           title: "Adicionar",
-          tabBarIcon: ({ focused }) => (
+          tabBarIcon: ({ focused }) =>
+            pastel ? (
+              <View
+                style={{
+                  width: 60,
+                  height: 60,
+                  borderRadius: 30,
+                  marginTop: -34,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#111",
+                  borderWidth: focused ? 3 : 0,
+                  borderColor: pastel.destaque,
+                  shadowColor: "#000",
+                  shadowOpacity: 0.25,
+                  shadowRadius: 12,
+                  shadowOffset: { width: 0, height: 6 },
+                }}
+              >
+                <Sparkles size={24} color={pastel.destaque} />
+              </View>
+            ) : (
             <LinearGradient
               colors={[theme.hero[0], theme.hero[2]]}
               start={{ x: 0, y: 0 }}
@@ -105,14 +153,14 @@ export default function TabsLayout() {
             >
               <Sparkles size={22} color="#fff" />
             </LinearGradient>
-          ),
+            ),
         }}
       />
       <Tabs.Screen
         name="graficos"
         options={{ title: "Gráficos", tabBarIcon: ({ color, focused }) => (
             <Aba focused={focused}>
-              <ChartPie size={22} color={color} strokeWidth={focused ? 2.6 : 1.8} />
+              <ChartPie size={22} color={color} fill={preench(focused)} strokeWidth={focused ? 2.2 : 1.8} />
             </Aba>
           ) }}
       />
@@ -120,7 +168,7 @@ export default function TabsLayout() {
         name="reserva"
         options={{ title: "Reserva", tabBarIcon: ({ color, focused }) => (
             <Aba focused={focused}>
-              <IconeGato size={23} color={String(color)} strokeWidth={focused ? 2.6 : 1.8} />
+              <IconeGato size={23} color={String(color)} fill={preench(focused)} strokeWidth={focused ? 2.2 : 1.8} />
             </Aba>
           ) }}
       />

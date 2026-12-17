@@ -89,7 +89,7 @@ export function ConviteCard({ destaque: _destaque = false }: { destaque?: boolea
 
   return (
     <LinearGradient
-      colors={[theme.hero[0], theme.hero[1]]}
+      colors={theme.pastel ? ["#111111", "#222222"] : [theme.hero[0], theme.hero[1]]}
       // texto branco sempre sobre o degradê: contraste garantido no modo claro e no escuro
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { Pote } from "../../components/Pote";
 import { Screen } from "../../components/Screen";
-import { Avatar, Bar, Card, Chip, SectionHeader, Txt } from "../../components/ui";
+import { Avatar, Bar, Card, Chip, SectionHeader, Txt, Valor } from "../../components/ui";
 import { brl, monthLabel, shortDate, parseValor } from "../../lib/format";
 import { useStore } from "../../lib/store";
 import { useTheme } from "../../lib/theme";
@@ -70,14 +70,18 @@ export default function Reserva() {
   const falta = Math.max(0, reserva.meta - reserva.saldo);
 
   return (
-    <Screen title="Reserva de emergência">
-      <LinearGradient colors={theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
+    <Screen title="Reserva" sobre="Reserva de emergência" tela="reserva">
+      <LinearGradient colors={theme.pastel ? ["#111111", "#111111", "#1C1C1C"] : theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
         <Txt tone="onPrimary" className="text-sm opacity-95">
           Guardado por vocês
         </Txt>
-        <Txt w="bold" tone="onPrimary" className="mt-1 text-4xl" numberOfLines={1} adjustsFontSizeToFit>
-          {brl(reserva.saldo)}
-        </Txt>
+        {theme.pastel ? (
+          <Valor n={reserva.saldo} className="mt-1 text-[40px] leading-[48px]" cor="#FFFFFF" apagado="rgba(255,255,255,0.45)" />
+        ) : (
+          <Txt w="bold" tone="onPrimary" className="mt-1 text-4xl" numberOfLines={1} adjustsFontSizeToFit>
+            {brl(reserva.saldo)}
+          </Txt>
+        )}
         <View className="mt-4">
           <Bar value={reserva.progresso} className="bg-white" />
         </View>

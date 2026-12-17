@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { Pressable, Text, TextProps, View } from "react-native";
 import { useTheme } from "../lib/theme";
 import { useStore } from "../lib/store";
+import { brl } from "../lib/format";
 import type { Who } from "../lib/types";
 
 const family = {
@@ -34,14 +35,15 @@ export function Txt({ w = "regular", tone = "ink", className = "", ...rest }: Tx
 
 export function Avatar({ who, size = 44 }: { who: Who; size?: number }) {
   const { nomes } = useStore();
-  const { claro } = useTheme();
+  const { claro, theme } = useTheme();
+  const letraEscura = !claro || !!theme.pastel;
   return (
     <View
       className={`items-center justify-center rounded-full ${who === "eu" ? "bg-eu" : "bg-esposa"}`}
       style={{ width: size, height: size }}
     >
       {/* claro: cores da pessoa são escuras -> letra branca; escuro: cores vivas -> letra escura */}
-      <Txt w="bold" tone={claro ? "onPrimary" : "dark"} style={{ fontSize: size * 0.42 }}>
+      <Txt w="bold" tone={letraEscura ? "dark" : "onPrimary"} style={{ fontSize: size * 0.42 }}>
         {(nomes[who] || "?").charAt(0).toUpperCase()}
       </Txt>
     </View>
@@ -57,15 +59,17 @@ export function Chip({
   active: boolean;
   onPress: () => void;
 }) {
+  const { theme } = useTheme();
+  const pastel = !!theme.pastel;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={active ? `${label}, selecionado` : label}
       accessibilityState={{ selected: !!active }}
-      className={`rounded-full px-4 py-2 ${active ? "bg-primary" : "bg-surface-2"}`}
+      className={`rounded-full px-4 py-2 ${active ? "bg-primary" : pastel ? "border border-ink/80" : "bg-surface-2"}`}
     >
-      <Txt w="semibold" tone={active ? "onPrimary" : "muted"} className="text-xs">
+      <Txt w="semibold" tone={active ? "onPrimary" : pastel ? "ink" : "muted"} className="text-xs">
         {label}
       </Txt>
     </Pressable>
@@ -85,9 +89,11 @@ export function SectionHeader({
   action?: string;
   onAction?: () => void;
 }) {
+  const { theme } = useTheme();
+  const pastel = !!theme.pastel;
   return (
     <View className="mb-3 mt-6 flex-row items-center justify-between">
-      <Txt w="semibold" className="text-lg">
+      <Txt w={pastel ? "bold" : "semibold"} className={pastel ? "flex-1 text-xl" : "text-lg"} style={pastel ? { letterSpacing: -0.5 } : undefined}>
         {title}
       </Txt>
       {action ? (
@@ -108,5 +114,34 @@ export function Bar({ value, className = "bg-primary" }: { value: number; classN
     <View className="h-2 overflow-hidden rounded-full bg-surface-2">
       <View className={`h-2 rounded-full ${className}`} style={{ width: `${pct}%` }} />
     </View>
+  );
+}
+
+/** Valor em reais com "R$" e centavos apagados, e o número inteiro em destaque. */
+export function Valor({
+  n,
+  className = "text-5xl",
+  cor,
+  apagado,
+}: {
+  n: number;
+  className?: string;
+  /** cor do número (padrão: ink) */
+  cor?: string;
+  /** cor do R$ e dos centavos */
+  apagado?: string;
+}) {
+  const { theme } = useTheme();
+  const txt = brl(n).replace(/\u00a0/g, " ");
+  const m = txt.match(/^(-?R\$\s?)(.*?)(,\d{2})$/);
+  const forte = cor ?? theme.ink;
+  const fraco = apagado ?? `${forte}66`;
+  if (!m) return <Txt w="bold" className={className} style={{ color: forte }}>{txt}</Txt>;
+  return (
+    <Txt w="bold" className={className} style={{ color: forte, letterSpacing: -1 }} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={txt}>
+      <Text style={{ color: fraco }}>{m[1].trim()}</Text>
+      {m[2]}
+      <Text style={{ color: fraco }}>{m[3]}</Text>
+    </Txt>
   );
 }

@@ -214,7 +214,7 @@ export default function Gastos() {
   }, [params.cartao]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Screen title="Gastos">
+    <Screen title="Gastos" sobre="Para onde foi o dinheiro" tela="gastos">
       {movida ? (
         <Pressable
           onPress={() => setMovida(null)}

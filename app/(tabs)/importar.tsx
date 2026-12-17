@@ -241,7 +241,7 @@ export default function Importar() {
   const semCartao = arquivos.filter((a) => !a.cardId && (a.tipo === "ofx" || a.tipo === "csv")).length;
 
   return (
-    <Screen title="Adicionar">
+    <Screen title="Adicionar" sobre="Fatura ou lançamento" tela="importar">
       <View
         className="mb-4 flex-row rounded-full bg-surface p-1"
         accessibilityRole="tablist"

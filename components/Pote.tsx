@@ -102,7 +102,7 @@ export function Pote({
         }}
       >
         <Animated.View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: nivel }}>
-          <LinearGradient colors={[theme.hero[1], theme.hero[0], "#4C1D95"]} style={{ flex: 1 }} />
+          <LinearGradient colors={theme.pastel ? ["#F7EF4F", "#EFE23A", "#D9C61F"] : [theme.hero[1], theme.hero[0], "#4C1D95"]} style={{ flex: 1 }} />
           {/* superfície do líquido, levemente ondulando */}
           <Animated.View
             style={{
@@ -112,7 +112,7 @@ export function Pote({
               top: -7,
               height: 14,
               borderRadius: 7,
-              backgroundColor: theme.accent,
+              backgroundColor: theme.pastel ? "#FFF8A0" : theme.accent,
               opacity: 0.85,
               transform: [
                 { translateY: onda.interpolate({ inputRange: [0, 1], outputRange: [0, 2] }) },

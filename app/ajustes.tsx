@@ -364,6 +364,8 @@ export default function Ajustes() {
 
       <SectionHeader title="Aparência" />
       <Card>
+        {name !== "pastel" ? (
+          <>
         <Txt w="semibold">Modo</Txt>
         <Txt tone="muted" className="mt-1 text-xs">
           "Do aparelho" segue o modo claro ou escuro do seu celular.
@@ -398,7 +400,9 @@ export default function Ajustes() {
             );
           })}
         </View>
-        <Txt w="semibold" className="mt-4">
+          </>
+        ) : null}
+        <Txt w="semibold" className={name !== "pastel" ? "mt-4" : ""}>
           Cores
         </Txt>
         <View className="mt-2 flex-row gap-2">

@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 import { Bars3D, Pie3D } from "../../components/Charts3D";
@@ -5,7 +6,7 @@ import { CategoryIcon } from "../../components/CategoryIcon";
 import { MonthSwitcher } from "../../components/MonthSwitcher";
 import { PessoaFilter } from "../../components/PessoaFilter";
 import { Screen } from "../../components/Screen";
-import { Card, SectionHeader, Txt } from "../../components/ui";
+import { Card, SectionHeader, Txt, Valor } from "../../components/ui";
 import { brl, brlCurto, monthLabel, monthShort, shiftMonth } from "../../lib/format";
 import { LARGURA_CONTEUDO, LARGURA_LATERAL, useDesktop } from "../../lib/layout";
 import { Pessoa, useStore } from "../../lib/store";
@@ -68,10 +69,11 @@ export default function Graficos() {
   const totalMesSel = porPessoaMesSel.eu + porPessoaMesSel.esposa;
 
   return (
-    <Screen title="Gráficos">
+    <Screen title="Gráficos" sobre="Como vocês gastam" tela="graficos">
       <View className="rounded-3xl bg-surface p-3">
         <MonthSwitcher onDark={false} />
       </View>
+      {theme.pastel ? <ResumoPastel meses={meses} pessoa={pessoa} /> : null}
       <View className="mt-3">
         <PessoaFilter value={pessoa} onChange={(p) => (setPessoa(p), setSel(null))} />
       </View>
@@ -190,6 +192,59 @@ function Legenda({ nomes, cores }: { nomes: Record<Who, string>; cores: Record<W
           </Txt>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** Tema pastel: cartão preto com o total do mês, a variação e as barras dos últimos 6 meses. */
+function ResumoPastel({ meses, pessoa }: { meses: string[]; pessoa: Pessoa }) {
+  const s = useStore();
+  const totais = meses.map((m) =>
+    s
+      .despesas(m)
+      .filter((d) => pessoa === "casal" || d.payer === pessoa)
+      .reduce((x, d) => x + d.amount, 0),
+  );
+  const atual = totais[5];
+  const antes = totais[4];
+  const variacao = antes > 0 ? ((atual - antes) / antes) * 100 : null;
+  const maior = Math.max(...totais, 1);
+  const caiu = variacao !== null && variacao <= 0;
+  const Seta = caiu ? ArrowDown : ArrowUp;
+  return (
+    <View className="mt-3 rounded-[28px] p-5" style={{ backgroundColor: "#111" }}>
+      <Txt className="text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
+        Gasto em {monthLabel(meses[5]).toLowerCase()}
+      </Txt>
+      <Valor n={atual} className="mt-1 text-[40px] leading-[48px]" cor="#FFFFFF" apagado="rgba(255,255,255,0.45)" />
+      {variacao !== null ? (
+        <View className="mt-1 flex-row items-center">
+          <Seta size={14} color={caiu ? "#4ADE80" : "#FB7185"} />
+          <Txt w="semibold" className="ml-1 text-sm" style={{ color: caiu ? "#4ADE80" : "#FB7185" }}>
+            {Math.abs(variacao).toFixed(0)}%
+          </Txt>
+          <Txt className="ml-1 text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
+            vs mês anterior
+          </Txt>
+        </View>
+      ) : null}
+      <View className="mt-5 flex-row items-end justify-between" style={{ height: 110 }}>
+        {totais.map((v, i) => (
+          <View key={meses[i]} className="flex-1 items-center">
+            <View
+              style={{
+                width: 18,
+                height: Math.max(10, (v / maior) * 88),
+                borderRadius: 9,
+                backgroundColor: i === 5 ? "#FFFFFF" : "rgba(255,255,255,0.22)",
+              }}
+            />
+            <Txt className="mt-1.5 text-[11px]" style={{ color: i === 5 ? "#fff" : "rgba(255,255,255,0.55)" }}>
+              {monthShort(meses[i])}
+            </Txt>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }

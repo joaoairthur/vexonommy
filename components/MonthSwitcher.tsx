@@ -5,11 +5,11 @@ import { useStore } from "../lib/store";
 import { useTheme } from "../lib/theme";
 import { Txt } from "./ui";
 
-export function MonthSwitcher({ onDark = true }: { onDark?: boolean }) {
+export function MonthSwitcher({ onDark = true, fundoBotao }: { onDark?: boolean; fundoBotao?: string }) {
   const { month, setMonth } = useStore();
   const { theme } = useTheme();
   const cor = onDark ? "#fff" : theme.ink;
-  const btn = `h-10 w-10 items-center justify-center rounded-full ${onDark ? "bg-white/15" : "bg-surface-2"}`;
+  const btn = `h-10 w-10 items-center justify-center rounded-full ${fundoBotao ?? (onDark ? "bg-white/15" : "bg-surface-2")}`;
   return (
     <View className="flex-row items-center justify-between">
       <Pressable

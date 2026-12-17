@@ -28,10 +28,10 @@ function Item({ ativo, titulo, icone, ...resto }: { ativo: boolean; titulo: stri
       accessibilityRole="button"
       accessibilityState={{ selected: ativo }}
       className="mb-1 h-12 flex-row items-center rounded-2xl px-4 hover:bg-surface-2"
-      style={ativo ? { backgroundColor: `${theme.primary}33` } : undefined}
+      style={ativo ? { backgroundColor: theme.pastel ? theme.pastel.destaque : `${theme.primary}33` } : undefined}
       {...resto}
     >
-      {icone(ativo ? theme.soft : theme.muted, ativo ? 2.6 : 1.8)}
+      {icone(ativo ? (theme.pastel ? theme.ink : theme.soft) : theme.muted, ativo ? 2.6 : 1.8)}
       <Txt w={ativo ? "bold" : "medium"} tone={ativo ? undefined : "muted"} className="ml-3">
         {titulo}
       </Txt>
@@ -41,6 +41,7 @@ function Item({ ativo, titulo, icone, ...resto }: { ativo: boolean; titulo: stri
 
 export function BarraLateral({ state, navigateToTab }: Props) {
   const router = useRouter();
+  const { theme } = useTheme();
   const atual = state.routes[state.index]?.name;
   const ir = (nome: string) => {
     const rota = state.routes.find((r) => r.name === nome);
@@ -63,7 +64,7 @@ export function BarraLateral({ state, navigateToTab }: Props) {
         accessibilityState={{ selected: atual === "importar" }}
         className="mb-5 h-12 flex-row items-center justify-center rounded-full bg-primary hover:opacity-90"
       >
-        <Sparkles size={18} color="#fff" />
+        <Sparkles size={18} color={theme.pastel ? theme.pastel.destaque : "#fff"} />
         <Txt w="semibold" tone="onPrimary" className="ml-2">
           Adicionar fatura
         </Txt>
