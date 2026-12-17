@@ -216,7 +216,7 @@ function ResumoPastel({ meses, pessoa }: { meses: string[]; pessoa: Pessoa }) {
       <Txt className="text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
         Gasto em {monthLabel(meses[5]).toLowerCase()}
       </Txt>
-      <Valor n={atual} className="mt-1 text-[40px] leading-[48px]" cor="#FFFFFF" apagado="rgba(255,255,255,0.45)" />
+      <Valor n={atual} className="mt-1 text-[40px] leading-[48px]" cor="#FFFFFF" apagado="rgba(255,255,255,0.6)" />
       {variacao !== null ? (
         <View className="mt-1 flex-row items-center">
           <Seta size={14} color={caiu ? "#4ADE80" : "#FB7185"} />
@@ -236,7 +236,7 @@ function ResumoPastel({ meses, pessoa }: { meses: string[]; pessoa: Pessoa }) {
                 width: 18,
                 height: Math.max(10, (v / maior) * 88),
                 borderRadius: 9,
-                backgroundColor: i === 5 ? "#FFFFFF" : "rgba(255,255,255,0.22)",
+                backgroundColor: i === 5 ? "#FFFFFF" : "rgba(255,255,255,0.35)",
               }}
             />
             <Txt className="mt-1.5 text-[11px]" style={{ color: i === 5 ? "#fff" : "rgba(255,255,255,0.55)" }}>

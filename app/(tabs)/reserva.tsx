@@ -76,7 +76,7 @@ export default function Reserva() {
           Guardado por vocês
         </Txt>
         {theme.pastel ? (
-          <Valor n={reserva.saldo} className="mt-1 text-[40px] leading-[48px]" cor="#FFFFFF" apagado="rgba(255,255,255,0.45)" />
+          <Valor n={reserva.saldo} className="mt-1 text-[40px] leading-[48px]" cor="#FFFFFF" apagado="rgba(255,255,255,0.6)" />
         ) : (
           <Txt w="bold" tone="onPrimary" className="mt-1 text-4xl" numberOfLines={1} adjustsFontSizeToFit>
             {brl(reserva.saldo)}

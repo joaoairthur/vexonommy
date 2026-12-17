@@ -313,7 +313,7 @@ function Bloco({
         </Txt>
       ) : null}
       {detalhe ? (
-        <Txt className="text-xs" style={{ color: "#111", opacity: 0.6 }} numberOfLines={2}>
+        <Txt className="text-xs" style={{ color: "#111", opacity: 0.72 }} numberOfLines={2}>
           {detalhe}
         </Txt>
       ) : null}
@@ -340,7 +340,7 @@ function HeroPastel() {
           <Txt className="text-sm" style={{ color: tinta, opacity: 0.65 }}>
             Gasto total de vocês
           </Txt>
-          <Valor n={s.total} className="mt-1 text-[52px] leading-[60px]" cor={tinta} apagado="rgba(17,17,17,0.38)" />
+          <Valor n={s.total} className="mt-1 text-[52px] leading-[60px]" cor={tinta} apagado="rgba(17,17,17,0.62)" />
           <Txt className="mt-1 text-xs" style={{ color: tinta, opacity: 0.65 }}>
             Cartões {brl(s.totalCartoes)} · Contas fixas {brl(s.totalContas)}
           </Txt>

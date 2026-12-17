@@ -56,7 +56,7 @@ export default function TabsLayout() {
         headerShown: false,
         sceneStyle: { backgroundColor: theme.bg },
         tabBarActiveTintColor: pastel ? theme.ink : theme.soft,
-        tabBarInactiveTintColor: pastel ? "#9A9A94" : theme.muted,
+        tabBarInactiveTintColor: pastel ? "#6E6E68" : theme.muted,
         tabBarShowLabel: !pastel,
         tabBarStyle: {
           backgroundColor: theme.surface,

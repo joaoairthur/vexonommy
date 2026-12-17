@@ -75,6 +75,7 @@ function versaoClara(t: Theme, primario: string, primarioTexto: string, eu: stri
 export const themes: Record<ThemeName, Theme> = {
   pastel: {
     label: "Pastel",
+    // contraste conferido (WCAG 2.1): textos ≥ 4,5:1 em todos os fundos das telas e blocos; ícones e marcas ≥ 3:1
     claro: true,
     vars: {
       "--bg": "243 243 240",
@@ -85,21 +86,21 @@ export const themes: Record<ThemeName, Theme> = {
       "--primary-soft": "17 17 17",
       "--primary-deep": "0 0 0",
       "--ink": "17 17 17",
-      "--muted": "102 102 96",
-      "--income": "22 128 61",
+      "--muted": "74 74 69",
+      "--income": "15 90 42",
       "--expense": "17 17 17",
-      "--eu": "143 140 224",
-      "--esposa": "240 170 92",
+      "--eu": "95 91 208",
+      "--esposa": "168 90 8",
     },
     hero: ["#F7EF4F", "#F7EF4F", "#F2E63A"],
     primary: "#111111",
     accent: "#111111",
     ink: "#111111",
-    muted: "#666660",
+    muted: "#4A4A45",
     bg: "#F3F3F0",
     surface: "#FFFFFF",
     soft: "#111111",
-    pessoa: { eu: "#8F8CE0", esposa: "#F0AA5C" },
+    pessoa: { eu: "#5F5BD0", esposa: "#A85A08" },
     pastel: {
       telas: { inicio: "#F3F3F0", gastos: "#C9C8F0", graficos: "#CBEAEE", reserva: "#D4EEE2", importar: "#F7EF4F" },
       destaque: "#F7EF4F",

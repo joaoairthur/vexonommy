@@ -36,7 +36,8 @@ export function Txt({ w = "regular", tone = "ink", className = "", ...rest }: Tx
 export function Avatar({ who, size = 44 }: { who: Who; size?: number }) {
   const { nomes } = useStore();
   const { claro, theme } = useTheme();
-  const letraEscura = !claro || !!theme.pastel;
+  // pastel: cores das pessoas são escuras o bastante para letra branca (≥ 4,5:1)
+  const letraEscura = !claro;
   return (
     <View
       className={`items-center justify-center rounded-full ${who === "eu" ? "bg-eu" : "bg-esposa"}`}
