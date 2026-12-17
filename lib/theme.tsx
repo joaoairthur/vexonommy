@@ -29,7 +29,7 @@ export interface Theme {
   pessoa: Record<Who, string>;
   /** true no modo claro */
   claro?: boolean;
-  /** tema pastel: fundos coloridos por tela, destaques em amarelo e preto */
+  /** diagramação nova (vem do Pastel, hoje usada em todos os temas): fundos por tela e blocos coloridos com texto escuro */
   pastel?: {
     telas: Record<Tela, string>;
     /** amarelo do cartão principal */
@@ -40,6 +40,13 @@ export interface Theme {
 }
 
 /** "126 34 206" -> "#7E22CE" (hex aceita sufixo de transparência, ex. #7E22CE33) */
+/** Diagramação nova (a do Pastel) com as cores de cada tema: fundo único e blocos claros com texto escuro. */
+const diagramacao = (fundo: string, blocos: [string, string, string, string]) => ({
+  telas: { inicio: fundo, gastos: fundo, graficos: fundo, reserva: fundo, importar: fundo },
+  destaque: blocos[0],
+  blocos,
+});
+
 const hex = (rgb: string) => "#" + rgb.split(" ").map((n) => Number(n).toString(16).padStart(2, "0")).join("").toUpperCase();
 
 /** Versão clara de uma paleta: fundos claros, texto escuro, cores mais fortes para manter contraste ≥ 4,5:1. */
@@ -69,6 +76,7 @@ function versaoClara(t: Theme, primario: string, primarioTexto: string, eu: stri
     surface: "#FFFFFF",
     soft: hex(primarioTexto),
     pessoa: { eu: hex(eu), esposa: hex(esposa) },
+    pastel: t.pastel ? diagramacao("#F6F5FA", t.pastel.blocos) : undefined,
   };
 }
 
@@ -133,6 +141,7 @@ export const themes: Record<ThemeName, Theme> = {
     surface: "#131219",
     soft: "#C99BFF",
     pessoa: { eu: "#B57BFF", esposa: "#FF9A4D" },
+    pastel: diagramacao("#060608", ["#C9A2FF", "#FFB27A", "#9ED8FF", "#FF9ECF"]),
   },
   violeta: {
     label: "Violeta",
@@ -160,6 +169,7 @@ export const themes: Record<ThemeName, Theme> = {
     surface: "#14141B",
     soft: "#A78BFA",
     pessoa: { eu: "#A78BFA", esposa: "#F472B6" },
+    pastel: diagramacao("#06060A", ["#B9A7FA", "#F9A8D4", "#A5C8FC", "#C4F1D9"]),
   },
 };
 

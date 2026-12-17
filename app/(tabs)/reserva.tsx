@@ -69,8 +69,8 @@ export default function Reserva() {
   const [editando, setEditando] = useState<Who | null>(null);
   const [moedas, setMoedas] = useState({ gatilho: 0, quantas: 1 });
   const falta = Math.max(0, reserva.meta - reserva.saldo);
-  // pastel: cartão amarelo com texto escuro; nos outros temas, degradê com texto branco
-  const tom = theme.pastel ? "ink" : "onPrimary";
+  // diagramação nova: cartão laranja com texto escuro; nos outros temas, degradê com texto branco
+  const tom = theme.pastel ? "dark" : "onPrimary";
   const caixa = theme.pastel ? "bg-white/60" : "bg-black/25";
 
   return (
@@ -93,7 +93,7 @@ export default function Reserva() {
           </Txt>
         )}
         <View className="mt-6">
-          <Bar value={reserva.progresso} className={theme.pastel ? "bg-ink" : "bg-white"} />
+          <Bar value={reserva.progresso} className={theme.pastel ? "bg-neutral-900" : "bg-white"} />
         </View>
         <View className="mt-2 flex-row justify-between">
           <Txt tone={tom} className="text-xs opacity-95">
