@@ -3,6 +3,7 @@ import { PencilLine } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { Pote } from "../../components/Pote";
+import { Ilustracao3DReserva } from "../../components/Ilustracao3D";
 import { Screen } from "../../components/Screen";
 import { Avatar, Bar, Card, Chip, SectionHeader, Txt, Valor } from "../../components/ui";
 import { brl, monthLabel, shortDate, parseValor } from "../../lib/format";
@@ -74,18 +75,23 @@ export default function Reserva() {
 
   return (
     <Screen title="Reserva" sobre="Reserva de emergência" tela="reserva">
-      <LinearGradient colors={theme.pastel ? [theme.pastel.destaque, theme.pastel.destaque, theme.hero[2]] : theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
+      <LinearGradient colors={theme.pastel ? [theme.pastel.blocos[1], theme.pastel.blocos[1], "#FFB347"] : theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
+        {theme.pastel ? (
+          <View pointerEvents="none" style={{ position: "absolute", right: -6, top: -22 }}>
+            <Ilustracao3DReserva size={130} />
+          </View>
+        ) : null}
         <Txt tone={tom} className="text-sm opacity-95">
           Guardado por vocês
         </Txt>
         {theme.pastel ? (
-          <Valor n={reserva.saldo} className="mt-1 text-[40px] leading-[48px]" cor="#111111" apagado="rgba(17,17,17,0.62)" />
+          <View style={{ maxWidth: "64%" }}><Valor n={reserva.saldo} className="mt-1 text-[32px] leading-[40px]" cor="#111111" apagado="rgba(17,17,17,0.72)" /></View>
         ) : (
           <Txt w="bold" tone={tom} className="mt-1 text-4xl" numberOfLines={1} adjustsFontSizeToFit>
             {brl(reserva.saldo)}
           </Txt>
         )}
-        <View className="mt-4">
+        <View className="mt-6">
           <Bar value={reserva.progresso} className={theme.pastel ? "bg-ink" : "bg-white"} />
         </View>
         <View className="mt-2 flex-row justify-between">

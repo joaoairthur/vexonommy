@@ -212,12 +212,12 @@ function ResumoPastel({ meses, pessoa }: { meses: string[]; pessoa: Pessoa }) {
   const caiu = variacao !== null && variacao <= 0;
   const Seta = caiu ? ArrowDown : ArrowUp;
   const { theme } = useTheme();
-  // fundo amarelo do tema (como o cartão do Início); contrastes: texto ≥ 4,6:1, barras ≥ 3:1
+  // fundo azul do tema; contrastes: texto ≥ 4,6:1, barras ≥ 3:1
   const tinta = "#111111";
-  const suave = "rgba(17,17,17,0.62)";
+  const suave = "rgba(17,17,17,0.72)";
   const corVar = caiu ? "#0F5A2A" : "#9F1239";
   return (
-    <View className="mt-3 rounded-[28px] p-5" style={{ backgroundColor: theme.pastel?.destaque }}>
+    <View className="mt-3 rounded-[28px] p-5" style={{ backgroundColor: theme.pastel?.blocos[2] }}>
       <Txt className="text-sm" style={{ color: suave }}>
         Gasto em {monthLabel(meses[5]).toLowerCase()}
       </Txt>
@@ -241,7 +241,7 @@ function ResumoPastel({ meses, pessoa }: { meses: string[]; pessoa: Pessoa }) {
                 width: 18,
                 height: Math.max(10, (v / maior) * 88),
                 borderRadius: 9,
-                backgroundColor: i === 5 ? tinta : "#7B78DB", // lavanda: 3,1:1 sobre o amarelo
+                backgroundColor: i === 5 ? tinta : "#5F5BD0", // violeta: 3,2:1 sobre o azul
               }}
             />
             <Txt className="mt-1.5 text-[11px]" style={{ color: i === 5 ? tinta : suave }}>

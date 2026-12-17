@@ -78,7 +78,7 @@ export const themes: Record<ThemeName, Theme> = {
     // contraste conferido (WCAG 2.1): textos ≥ 4,5:1 em todos os fundos das telas e blocos; ícones e marcas ≥ 3:1
     claro: true,
     vars: {
-      "--bg": "243 243 240",
+      "--bg": "244 244 246",
       "--surface": "255 255 255",
       "--surface-2": "236 236 231",
       "--line": "222 222 216",
@@ -92,19 +92,19 @@ export const themes: Record<ThemeName, Theme> = {
       "--eu": "95 91 208",
       "--esposa": "168 90 8",
     },
-    hero: ["#F7EF4F", "#F7EF4F", "#F2E63A"],
+    hero: ["#B9A4FF", "#B9A4FF", "#A48CF5"],
     primary: "#111111",
     accent: "#111111",
     ink: "#111111",
     muted: "#4A4A45",
-    bg: "#F3F3F0",
+    bg: "#F4F4F6",
     surface: "#FFFFFF",
     soft: "#111111",
     pessoa: { eu: "#5F5BD0", esposa: "#A85A08" },
     pastel: {
-      telas: { inicio: "#F3F3F0", gastos: "#C9C8F0", graficos: "#CBEAEE", reserva: "#D4EEE2", importar: "#F7EF4F" },
-      destaque: "#F7EF4F",
-      blocos: ["#BDBBEB", "#F6DDBA", "#D4EEE2", "#CBEAEE"],
+      telas: { inicio: "#F4F4F6", gastos: "#F4F4F6", graficos: "#F4F4F6", reserva: "#F4F4F6", importar: "#F4F4F6" },
+      destaque: "#B9A4FF",
+      blocos: ["#B9A4FF", "#FFBE5C", "#A9CBFF", "#F5A8EE"],
     },
   },
   neon: {

@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BarraFlutuante } from "../../components/BarraFlutuante";
 import { BarraLateral } from "../../components/BarraLateral";
 import { IconeGato } from "../../components/IconeGato";
 import { Txt } from "../../components/ui";
@@ -50,7 +51,7 @@ export default function TabsLayout() {
   const baixo = Math.max(insets.bottom, Platform.OS === "android" ? 10 : 8);
   return (
     <Tabs
-      tabBar={desktop ? (p) => <BarraLateral {...p} /> : undefined}
+      tabBar={desktop ? (p) => <BarraLateral {...p} /> : pastel ? (p) => <BarraFlutuante {...p} /> : undefined}
       screenOptions={{
         tabBarPosition: desktop ? "left" : "bottom",
         headerShown: false,

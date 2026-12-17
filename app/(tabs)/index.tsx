@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { Handshake, Receipt, ScanLine, Settings } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { IconeGato } from "../../components/IconeGato";
+import { Ilustracao3DEsfera, Ilustracao3DInicio } from "../../components/Ilustracao3D";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { CartaoTile, SemCartaoTile } from "../../components/Cartao";
 import { InstalarApp } from "../../components/InstalarApp";
@@ -13,7 +14,7 @@ import { Screen } from "../../components/Screen";
 import { BillRow, TxRow } from "../../components/rows";
 import { Avatar, Bar, Card, SectionHeader, Txt, Valor } from "../../components/ui";
 import { useAuth } from "../../lib/auth";
-import { brl } from "../../lib/format";
+import { brl, currentMonth, monthLabel, monthShort, shiftMonth } from "../../lib/format";
 import { useDesktop } from "../../lib/layout";
 import { useStore } from "../../lib/store";
 import { useTheme } from "../../lib/theme";
@@ -81,33 +82,28 @@ export default function Inicio() {
       <View className={desktop ? "flex-row items-start gap-8" : ""}>
         <View className={desktop ? "flex-1" : ""}>
           {pastel ? (
-            <View className="mb-4">
-              <View className="mb-5 flex-row items-center">
-                {desktop ? null : (
-                  <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-full" >
-                    <Image source={require("../../assets/mascot.png")} style={{ width: 44, height: 44 }} resizeMode="contain" accessibilityLabel="vexonommy" />
-                  </View>
-                )}
-                <View className="flex-1" />
-                {desktop ? null : (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => router.push("/ajustes")}
-                    accessibilityLabel="Ajustes"
-                    className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-surface-2"
-                  >
-                    <Settings size={20} color={theme.ink} />
-                  </Pressable>
-                )}
-                <Avatar who={s.me} size={44} />
+            <View className="mb-5 flex-row items-center">
+              <Avatar who={s.me} size={48} />
+              <View className="flex-1 items-center px-2">
+                <Txt w="semibold" className="text-base" numberOfLines={1}>
+                  Olá, {(user?.nome ?? "").split(" ")[0]}
+                </Txt>
+                <Txt tone="muted" className="text-sm" numberOfLines={1}>
+                  {s.parceiroAtivo ? `Você e ${outro}` : "Esperando a segunda pessoa"}
+                </Txt>
               </View>
-              <Txt tone="muted" className="text-sm">
-                Olá, {user?.nome}
-                {s.parceiroAtivo ? ` · você e ${outro}` : ""}
-              </Txt>
-              <Txt w="bold" className="text-[40px] leading-[44px]" style={{ letterSpacing: -1.5 }}>
-                Resumo do mês
-              </Txt>
+              {desktop ? (
+                <View className="h-12 w-12" />
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push("/ajustes")}
+                  accessibilityLabel="Ajustes"
+                  className="h-12 w-12 items-center justify-center rounded-full border border-ink/15 bg-surface"
+                >
+                  <Settings size={20} color={theme.ink} />
+                </Pressable>
+              )}
             </View>
           ) : (
           <View className="mb-4 flex-row items-center">
@@ -262,125 +258,171 @@ export default function Inicio() {
   );
 }
 
-/** Botão redondo preto com rótulo embaixo, como nos cartões de saldo. */
-function Acao({ rotulo, icone, onPress }: { rotulo: string; icone: ReactNode; onPress: () => void }) {
+/** Seletor de meses em pílulas, com o mês escolhido em preto e um ponto nos meses com lançamentos. */
+function MesesPilulas() {
+  const s = useStore();
+  const atual = currentMonth();
+  // janela de 7 meses em volta do escolhido, sem passar do mês atual
+  const limite = s.month > atual ? s.month : atual;
+  const tresDepois = shiftMonth(s.month, 3);
+  const fim = tresDepois < limite ? tresDepois : limite;
+  const meses = Array.from({ length: 7 }, (_, i) => shiftMonth(fim, i - 6));
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={onPress} className="items-center active:opacity-80">
-      <View className="h-14 w-14 items-center justify-center rounded-full" style={{ backgroundColor: "#111" }}>
-        {icone}
-      </View>
-      <Txt w="medium" className="mt-1.5 text-xs" style={{ color: "#111" }}>
-        {rotulo}
-      </Txt>
-    </Pressable>
+    <View className="mt-4 flex-row gap-1.5" accessibilityRole="tablist" accessibilityLabel="Escolher o mês">
+      {meses.map((m) => {
+        const ativo = m === s.month;
+        const temDados = s.despesas(m).length > 0;
+        return (
+          <Pressable
+            key={m}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: ativo }}
+            accessibilityLabel={monthLabel(m)}
+            onPress={() => s.setMonth(m)}
+            className={`flex-1 items-center rounded-full py-2.5 ${ativo ? "bg-ink" : "border border-ink/20 bg-surface/60"}`}
+          >
+            <View className={`mb-1 h-1.5 w-1.5 rounded-full ${temDados ? (ativo ? "bg-white" : "bg-ink") : "bg-transparent"}`} />
+            <Txt w={ativo ? "semibold" : "regular"} tone={ativo ? "onPrimary" : "muted"} className="text-xs">
+              {monthShort(m)}
+            </Txt>
+            <Txt w="semibold" tone={ativo ? "onPrimary" : "ink"} className="text-sm">
+              {m.slice(2, 4)}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
-/** Bloco colorido da grade do Início (tema pastel). */
-function Bloco({
-  cor,
-  icone,
-  titulo,
-  valor,
-  detalhe,
-  onPress,
-}: {
-  cor: string;
-  icone: ReactNode;
-  titulo: string;
-  valor?: string;
-  detalhe?: string;
-  onPress?: () => void;
-}) {
+/** Etiqueta pequena no topo dos blocos. */
+function Etiqueta({ texto }: { texto: string }) {
   return (
-    <Pressable
-      accessibilityRole={onPress ? "button" : undefined}
-      disabled={!onPress}
-      onPress={onPress}
-      className="flex-1 rounded-[24px] p-4 active:opacity-90"
-      style={{ backgroundColor: cor, minHeight: 136 }}
-    >
-      <View className="h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: "rgba(255,255,255,0.6)" }}>
-        {icone}
-      </View>
-      <View className="flex-1" />
-      <Txt w="medium" className="mt-3 text-sm" style={{ color: "#111" }} numberOfLines={2}>
-        {titulo}
+    <View className="self-start rounded-full px-3 py-1" style={{ backgroundColor: "rgba(255,255,255,0.55)" }}>
+      <Txt w="medium" className="text-xs" style={{ color: TINTA }}>
+        {texto}
       </Txt>
-      {valor ? (
-        <Txt w="bold" className="text-lg" style={{ color: "#111" }} numberOfLines={1} adjustsFontSizeToFit>
-          {valor}
-        </Txt>
-      ) : null}
-      {detalhe ? (
-        <Txt className="text-xs" style={{ color: "#111", opacity: 0.72 }} numberOfLines={2}>
-          {detalhe}
-        </Txt>
-      ) : null}
-    </Pressable>
+    </View>
   );
 }
 
-/** Cartão principal no tema pastel: amarelo, valor grande com centavos apagados e ações redondas. */
+const TINTA = "#111111";
+/** texto secundário sobre os blocos coloridos: ≥ 4,8:1 em todos eles */
+const TINTA_SUAVE = "rgba(17,17,17,0.72)";
+
+/** Início no tema pastel: cartão lavanda com ilustração 3D, meses em pílulas e grade colorida. */
 function HeroPastel() {
   const { theme } = useTheme();
   const s = useStore();
   const router = useRouter();
   const p = theme.pastel!;
-  const tinta = "#111";
-  const [lavanda, pessego, menta, azul] = p.blocos;
+  const [lavanda, laranja, azul, rosa] = p.blocos;
   const pendentes = s.bills.filter((b) => !b.paid).length;
+  const atalho = (rotulo: string, icone: ReactNode, rota: "/importar" | "/gastos" | "/reserva") => (
+    <Pressable
+      key={rota}
+      accessibilityRole="button"
+      accessibilityLabel={rotulo}
+      onPress={() => router.navigate(rota)}
+      className="items-center active:opacity-80"
+    >
+      <View className="h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.6)", borderWidth: 3, borderColor: "rgba(255,255,255,0.35)" }}>
+        {icone}
+      </View>
+      <Txt w="medium" className="mt-1 text-[10px]" style={{ color: TINTA }}>
+        {rotulo}
+      </Txt>
+    </Pressable>
+  );
   return (
     <View>
-      <View className="rounded-[32px] p-5" style={{ backgroundColor: p.destaque }}>
-        <View className="rounded-full p-1" style={{ backgroundColor: "rgba(0,0,0,0.06)" }}>
-          <MonthSwitcher onDark={false} fundoBotao="bg-white/70" />
-        </View>
-        <View className="items-center pb-5 pt-6">
-          <Txt className="text-sm" style={{ color: tinta, opacity: 0.65 }}>
-            Gasto total de vocês
+      <View className="overflow-visible rounded-[32px] p-5" style={{ backgroundColor: lavanda, minHeight: 200 }}>
+        <View style={{ maxWidth: "62%" }}>
+          <Txt w="bold" className="text-[30px] leading-[32px]" style={{ color: TINTA, letterSpacing: -1 }}>
+            Resumo do mês
           </Txt>
-          <Valor n={s.total} className="mt-1 text-[52px] leading-[60px]" cor={tinta} apagado="rgba(17,17,17,0.62)" />
-          <Txt className="mt-1 text-xs" style={{ color: tinta, opacity: 0.65 }}>
-            Cartões {brl(s.totalCartoes)} · Contas fixas {brl(s.totalContas)}
+          <Txt className="mt-1 text-xs" style={{ color: TINTA_SUAVE }} numberOfLines={2}>
+            {monthLabel(s.month)}
           </Txt>
+          <Valor n={s.total} className="mt-3 text-[34px] leading-[40px]" cor={TINTA} apagado={TINTA_SUAVE} />
         </View>
-        <View className="flex-row justify-center gap-8">
-          <Acao rotulo="Importar" icone={<ScanLine size={22} color={p.destaque} />} onPress={() => router.navigate("/importar")} />
-          <Acao rotulo="Gastos" icone={<Receipt size={22} color={p.destaque} />} onPress={() => router.navigate("/gastos")} />
-          <Acao rotulo="Reserva" icone={<IconeGato size={23} color={p.destaque} />} onPress={() => router.navigate("/reserva")} />
+        <View className="mt-3 flex-row items-center">
+          {(["eu", "esposa"] as const).map((w, i) => (
+            <View key={w} style={{ marginLeft: i ? -10 : 0, borderWidth: 2, borderColor: lavanda, borderRadius: 999 }}>
+              <Avatar who={w} size={34} />
+            </View>
+          ))}
+          <View className="-ml-2.5 h-[38px] items-center justify-center rounded-full px-3" style={{ backgroundColor: "#5F5BD0", borderWidth: 2, borderColor: lavanda }}>
+            <Txt w="semibold" tone="onPrimary" className="text-xs">
+              {s.items.length} lanç.
+            </Txt>
+          </View>
+        </View>
+        <View pointerEvents="none" style={{ position: "absolute", right: -14, top: -26 }}>
+          <Ilustracao3DInicio size={180} />
         </View>
       </View>
 
-      <View className="mt-3 flex-row gap-3">
-        {(["eu", "esposa"] as const).map((who, i) => (
-          <Bloco
-            key={who}
-            cor={i === 0 ? lavanda : pessego}
-            icone={<Avatar who={who} size={28} />}
-            titulo={`Gasto de ${s.nomes[who]}`}
-            valor={brl(s.porPessoa[who])}
-          />
-        ))}
-      </View>
-      <View className="mt-3 flex-row gap-3">
-        <Bloco
-          cor={menta}
-          icone={<Handshake size={20} color={tinta} />}
-          titulo="Acerto do mês"
-          detalhe={
-            s.acerto
-              ? `${s.nomes[s.acerto.de]} repassa ${brl(s.acerto.valor)} para ${s.nomes[s.acerto.para]}`
-              : "Tudo certo, ninguém deve nada"
-          }
-        />
-        <Bloco
-          cor={azul}
-          icone={<Receipt size={20} color={tinta} />}
-          titulo={pendentes ? `Contas a pagar (${pendentes})` : "Contas fixas"}
-          valor={brl(pendentes ? s.contasPendentes : s.totalContas)}
-          onPress={() => router.navigate("/gastos")}
-        />
+      <MesesPilulas />
+
+      <SectionHeader title="Seu mês" />
+      <View className="flex-row gap-3">
+        <View className="flex-1 rounded-[28px] p-4" style={{ backgroundColor: laranja }}>
+          <Etiqueta texto="Divisão" />
+          <Txt w="semibold" className="mt-3 text-xl" style={{ color: TINTA, letterSpacing: -0.4 }}>
+            Quem gastou
+          </Txt>
+          {(["eu", "esposa"] as const).map((w) => (
+            <View key={w} className="mt-2">
+              <Txt className="text-xs" style={{ color: TINTA_SUAVE }} numberOfLines={1}>
+                {s.nomes[w]}
+              </Txt>
+              <Txt w="bold" className="text-base" style={{ color: TINTA }} numberOfLines={1} adjustsFontSizeToFit>
+                {brl(s.porPessoa[w])}
+              </Txt>
+            </View>
+          ))}
+          <View className="flex-1" />
+          <View className="mt-4 flex-row items-center">
+            {s.acerto ? <Avatar who={s.acerto.de} size={32} /> : <Handshake size={24} color={TINTA} />}
+            <View className="ml-2 flex-1">
+              <Txt className="text-[11px]" style={{ color: TINTA_SUAVE }}>
+                Acerto do mês
+              </Txt>
+              <Txt w="semibold" className="text-xs" style={{ color: TINTA }} numberOfLines={2}>
+                {s.acerto ? `${s.nomes[s.acerto.de]} repassa ${brl(s.acerto.valor)}` : "Ninguém deve nada"}
+              </Txt>
+            </View>
+          </View>
+        </View>
+
+        <View className="flex-1 gap-3">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.navigate("/gastos")}
+            className="overflow-hidden rounded-[28px] p-4 active:opacity-90"
+            style={{ backgroundColor: azul, minHeight: 150 }}
+          >
+            <Etiqueta texto={pendentes ? `${pendentes} pendente${pendentes > 1 ? "s" : ""}` : "Em dia"} />
+            <Txt w="semibold" className="mt-3 text-xl" style={{ color: TINTA, letterSpacing: -0.4 }}>
+              Contas
+            </Txt>
+            <Txt className="text-xs" style={{ color: TINTA_SUAVE }}>
+              {pendentes ? "a pagar" : "fixas do mês"}
+            </Txt>
+            <Txt w="bold" className="mt-1 text-base" style={{ color: TINTA, maxWidth: "70%" }} numberOfLines={1} adjustsFontSizeToFit>
+              {brl(pendentes ? s.contasPendentes : s.totalContas)}
+            </Txt>
+            <View pointerEvents="none" style={{ position: "absolute", right: -12, bottom: -10 }}>
+              <Ilustracao3DEsfera size={84} />
+            </View>
+          </Pressable>
+          <View className="flex-row justify-around rounded-[28px] px-1 py-4" style={{ backgroundColor: rosa }}>
+            {atalho("Importar", <ScanLine size={20} color={TINTA} />, "/importar")}
+            {atalho("Gastos", <Receipt size={20} color={TINTA} />, "/gastos")}
+            {atalho("Reserva", <IconeGato size={21} color={TINTA} />, "/reserva")}
+          </View>
+        </View>
       </View>
     </View>
   );
