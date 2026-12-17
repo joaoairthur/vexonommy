@@ -132,6 +132,8 @@ export default function Inicio() {
             <HeroPastel />
           ) : (
           <>
+          {/* Neon e Violeta: o gatinho fica sentado na borda do cartão */}
+          <View style={{ paddingTop: 86 }}>
           <LinearGradient colors={theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
             <MonthSwitcher />
             <View className="items-center py-6">
@@ -176,6 +178,10 @@ export default function Inicio() {
               </Txt>
             </View>
           </LinearGradient>
+          <View pointerEvents="box-none" style={{ position: "absolute", right: 18, top: 0 }}>
+            <Ilustracao3DInicio size={104} />
+          </View>
+          </View>
 
           <Pressable
             onPress={() => router.navigate("/importar")}
@@ -358,7 +364,7 @@ function HeroPastel() {
             </Txt>
           </View>
         </View>
-        <View pointerEvents="none" style={{ position: "absolute", right: -18, top: -34 }}>
+        <View pointerEvents="box-none" style={{ position: "absolute", right: -18, top: -34 }}>
           <Ilustracao3DInicio size={172} />
         </View>
       </View>
@@ -413,7 +419,7 @@ function HeroPastel() {
             <Txt w="bold" className="mt-1 text-base" style={{ color: TINTA, maxWidth: "70%" }} numberOfLines={1} adjustsFontSizeToFit>
               {brl(pendentes ? s.contasPendentes : s.totalContas)}
             </Txt>
-            <View pointerEvents="none" style={{ position: "absolute", right: -8, bottom: -8 }}>
+            <View pointerEvents="box-none" style={{ position: "absolute", right: -8, bottom: -8 }}>
               <Ilustracao3DEsfera size={68} />
             </View>
           </Pressable>
