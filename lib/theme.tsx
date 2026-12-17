@@ -184,8 +184,8 @@ interface ThemeCtx {
 const Ctx = createContext<ThemeCtx | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [name, setNameState] = useState<ThemeName>("pastel");
-  const [modo, setModoState] = useState<Modo>("sistema");
+  const [name, setNameState] = useState<ThemeName>("neon");
+  const [modo, setModoState] = useState<Modo>("escuro");
   const doAparelho = useColorScheme(); // "light" | "dark" | null
   // o pastel é só claro
   const claro = name === "pastel" || modo === "claro" || (modo === "sistema" && doAparelho === "light");
