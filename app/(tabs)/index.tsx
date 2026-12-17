@@ -401,7 +401,7 @@ function HeroPastel() {
             accessibilityRole="button"
             onPress={() => router.navigate("/gastos")}
             className="overflow-hidden rounded-[28px] p-4 active:opacity-90"
-            style={{ backgroundColor: azul, minHeight: 150 }}
+            style={{ backgroundColor: azul, minHeight: 178 }}
           >
             <Etiqueta texto={pendentes ? `${pendentes} pendente${pendentes > 1 ? "s" : ""}` : "Em dia"} />
             <Txt w="semibold" className="mt-3 text-xl" style={{ color: TINTA, letterSpacing: -0.4 }}>
@@ -413,8 +413,8 @@ function HeroPastel() {
             <Txt w="bold" className="mt-1 text-base" style={{ color: TINTA, maxWidth: "70%" }} numberOfLines={1} adjustsFontSizeToFit>
               {brl(pendentes ? s.contasPendentes : s.totalContas)}
             </Txt>
-            <View pointerEvents="none" style={{ position: "absolute", right: -12, bottom: -10 }}>
-              <Ilustracao3DEsfera size={84} />
+            <View pointerEvents="none" style={{ position: "absolute", right: -8, bottom: -8 }}>
+              <Ilustracao3DEsfera size={68} />
             </View>
           </Pressable>
           <View className="flex-row justify-around rounded-[28px] px-1 py-4" style={{ backgroundColor: rosa }}>
