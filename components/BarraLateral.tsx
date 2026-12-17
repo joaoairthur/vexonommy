@@ -50,8 +50,8 @@ export function BarraLateral({ state, navigateToTab }: Props) {
   return (
     <View className="border-r border-line bg-surface px-4 py-6" style={{ width: LARGURA_LATERAL }}>
       <View className="mb-6 flex-row items-center px-1">
-        <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-full" style={{ backgroundColor: "#0B0A10" }}>
-          <Image source={require("../assets/mascot.png")} style={{ width: 36, height: 36 }} resizeMode="contain" />
+        <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-full" style={{ backgroundColor: theme.pastel ? "transparent" : "#0B0A10" }}>
+          <Image source={require("../assets/mascot.png")} style={{ width: theme.pastel ? 44 : 36, height: theme.pastel ? 44 : 36 }} resizeMode="contain" />
         </View>
         <Txt w="bold" className="ml-2 text-xl">
           vexonommy

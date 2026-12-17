@@ -84,8 +84,8 @@ export default function Inicio() {
             <View className="mb-4">
               <View className="mb-5 flex-row items-center">
                 {desktop ? null : (
-                  <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-full" style={{ backgroundColor: "#0B0A10" }}>
-                    <Image source={require("../../assets/mascot.png")} style={{ width: 36, height: 36 }} resizeMode="contain" accessibilityLabel="vexonommy" />
+                  <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-full" >
+                    <Image source={require("../../assets/mascot.png")} style={{ width: 44, height: 44 }} resizeMode="contain" accessibilityLabel="vexonommy" />
                   </View>
                 )}
                 <View className="flex-1" />
