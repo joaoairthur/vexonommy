@@ -211,19 +211,24 @@ function ResumoPastel({ meses, pessoa }: { meses: string[]; pessoa: Pessoa }) {
   const maior = Math.max(...totais, 1);
   const caiu = variacao !== null && variacao <= 0;
   const Seta = caiu ? ArrowDown : ArrowUp;
+  const { theme } = useTheme();
+  // fundo amarelo do tema (como o cartão do Início); contrastes: texto ≥ 4,6:1, barras ≥ 3:1
+  const tinta = "#111111";
+  const suave = "rgba(17,17,17,0.62)";
+  const corVar = caiu ? "#0F5A2A" : "#9F1239";
   return (
-    <View className="mt-3 rounded-[28px] p-5" style={{ backgroundColor: "#111" }}>
-      <Txt className="text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
+    <View className="mt-3 rounded-[28px] p-5" style={{ backgroundColor: theme.pastel?.destaque }}>
+      <Txt className="text-sm" style={{ color: suave }}>
         Gasto em {monthLabel(meses[5]).toLowerCase()}
       </Txt>
-      <Valor n={atual} className="mt-1 text-[40px] leading-[48px]" cor="#FFFFFF" apagado="rgba(255,255,255,0.6)" />
+      <Valor n={atual} className="mt-1 text-[40px] leading-[48px]" cor={tinta} apagado={suave} />
       {variacao !== null ? (
         <View className="mt-1 flex-row items-center">
-          <Seta size={14} color={caiu ? "#4ADE80" : "#FB7185"} />
-          <Txt w="semibold" className="ml-1 text-sm" style={{ color: caiu ? "#4ADE80" : "#FB7185" }}>
+          <Seta size={14} color={corVar} />
+          <Txt w="semibold" className="ml-1 text-sm" style={{ color: corVar }}>
             {Math.abs(variacao).toFixed(0)}%
           </Txt>
-          <Txt className="ml-1 text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
+          <Txt className="ml-1 text-sm" style={{ color: suave }}>
             vs mês anterior
           </Txt>
         </View>
@@ -236,10 +241,10 @@ function ResumoPastel({ meses, pessoa }: { meses: string[]; pessoa: Pessoa }) {
                 width: 18,
                 height: Math.max(10, (v / maior) * 88),
                 borderRadius: 9,
-                backgroundColor: i === 5 ? "#FFFFFF" : "rgba(255,255,255,0.35)",
+                backgroundColor: i === 5 ? tinta : "#7B78DB", // lavanda: 3,1:1 sobre o amarelo
               }}
             />
-            <Txt className="mt-1.5 text-[11px]" style={{ color: i === 5 ? "#fff" : "rgba(255,255,255,0.55)" }}>
+            <Txt className="mt-1.5 text-[11px]" style={{ color: i === 5 ? tinta : suave }}>
               {monthShort(meses[i])}
             </Txt>
           </View>

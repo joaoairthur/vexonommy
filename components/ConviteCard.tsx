@@ -33,21 +33,26 @@ export function ConviteCard({ destaque: _destaque = false }: { destaque?: boolea
     avisar("Código copiado");
   }
 
+  // pastel: bloco lavanda com texto escuro (≥ 4,5:1); nos outros temas, degradê com texto branco
+  const pastel = !!theme.pastel;
+  const tom = pastel ? "ink" : "onPrimary";
+  const icone = pastel ? "#111111" : "#fff";
+
   const conteudo = (
     <>
-      <Txt w="semibold" tone="onPrimary" className="text-lg">
+      <Txt w="semibold" tone={tom} className="text-lg">
         Convide quem vai dividir com você
       </Txt>
-      <Txt tone="onPrimary" className="mt-1 text-sm opacity-95">
+      <Txt tone={tom} className="mt-1 text-sm opacity-95">
         Mande o link. A pessoa entra com a conta Google dela e já cai no seu espaço.
       </Txt>
 
-      <View className="mt-4 flex-row items-center rounded-2xl bg-black/30 px-4 py-3">
+      <View className={`mt-4 flex-row items-center rounded-2xl ${pastel ? "bg-white/60" : "bg-black/30"} px-4 py-3`}>
         <View className="flex-1">
-          <Txt tone="onPrimary" className="text-[11px] opacity-95">
+          <Txt tone={tom} className="text-[11px] opacity-95">
             Código do espaço
           </Txt>
-          <Txt w="bold" tone="onPrimary" className="text-2xl tracking-[6px]">
+          <Txt w="bold" tone={tom} className="text-2xl tracking-[6px]">
             {inviteCode}
           </Txt>
         </View>
@@ -55,31 +60,31 @@ export function ConviteCard({ destaque: _destaque = false }: { destaque?: boolea
         accessibilityRole="button"
           onPress={copiarCodigo}
           accessibilityLabel="Copiar código"
-          className="h-11 w-11 items-center justify-center rounded-full bg-white/15"
+          className={`h-11 w-11 items-center justify-center rounded-full ${pastel ? "bg-white/80" : "bg-white/15"}`}
         >
-          <Copy size={18} color="#fff" />
+          <Copy size={18} color={icone} />
         </Pressable>
       </View>
 
       <Pressable
         onPress={enviar}
         accessibilityRole="button"
-        className="mt-3 flex-row items-center justify-center rounded-full bg-white py-3.5"
+        className={`mt-3 flex-row items-center justify-center rounded-full py-3.5 ${pastel ? "bg-ink" : "bg-white"}`}
       >
-        <Send size={18} color="#16141F" />
-        <Txt w="semibold" tone="dark" className="ml-2">
+        <Send size={18} color={pastel ? "#fff" : "#16141F"} />
+        <Txt w="semibold" tone={pastel ? "onPrimary" : "dark"} className="ml-2">
           Enviar link de convite
         </Txt>
       </Pressable>
 
-      <Txt tone="onPrimary" className="mt-2 text-center text-[11px] opacity-95" numberOfLines={1}>
+      <Txt tone={tom} className="mt-2 text-center text-[11px] opacity-95" numberOfLines={1}>
         {linkConvite(inviteCode)}
       </Txt>
 
       {aviso ? (
         <View className="mt-2 flex-row items-center justify-center">
-          <Check size={14} color="#fff" />
-          <Txt tone="onPrimary" className="ml-1 text-xs">
+          <Check size={14} color={icone} />
+          <Txt tone={tom} className="ml-1 text-xs">
             {aviso}
           </Txt>
         </View>
@@ -89,7 +94,7 @@ export function ConviteCard({ destaque: _destaque = false }: { destaque?: boolea
 
   return (
     <LinearGradient
-      colors={theme.pastel ? ["#111111", "#222222"] : [theme.hero[0], theme.hero[1]]}
+      colors={theme.pastel ? [theme.pastel.blocos[0], theme.pastel.blocos[0]] : [theme.hero[0], theme.hero[1]]}
       // texto branco sempre sobre o degradê: contraste garantido no modo claro e no escuro
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}

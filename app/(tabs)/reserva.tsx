@@ -68,45 +68,48 @@ export default function Reserva() {
   const [editando, setEditando] = useState<Who | null>(null);
   const [moedas, setMoedas] = useState({ gatilho: 0, quantas: 1 });
   const falta = Math.max(0, reserva.meta - reserva.saldo);
+  // pastel: cartão amarelo com texto escuro; nos outros temas, degradê com texto branco
+  const tom = theme.pastel ? "ink" : "onPrimary";
+  const caixa = theme.pastel ? "bg-white/60" : "bg-black/25";
 
   return (
     <Screen title="Reserva" sobre="Reserva de emergência" tela="reserva">
-      <LinearGradient colors={theme.pastel ? ["#111111", "#111111", "#1C1C1C"] : theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
-        <Txt tone="onPrimary" className="text-sm opacity-95">
+      <LinearGradient colors={theme.pastel ? [theme.pastel.destaque, theme.pastel.destaque, theme.hero[2]] : theme.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ borderRadius: 36, padding: 20 }}>
+        <Txt tone={tom} className="text-sm opacity-95">
           Guardado por vocês
         </Txt>
         {theme.pastel ? (
-          <Valor n={reserva.saldo} className="mt-1 text-[40px] leading-[48px]" cor="#FFFFFF" apagado="rgba(255,255,255,0.6)" />
+          <Valor n={reserva.saldo} className="mt-1 text-[40px] leading-[48px]" cor="#111111" apagado="rgba(17,17,17,0.62)" />
         ) : (
-          <Txt w="bold" tone="onPrimary" className="mt-1 text-4xl" numberOfLines={1} adjustsFontSizeToFit>
+          <Txt w="bold" tone={tom} className="mt-1 text-4xl" numberOfLines={1} adjustsFontSizeToFit>
             {brl(reserva.saldo)}
           </Txt>
         )}
         <View className="mt-4">
-          <Bar value={reserva.progresso} className="bg-white" />
+          <Bar value={reserva.progresso} className={theme.pastel ? "bg-ink" : "bg-white"} />
         </View>
         <View className="mt-2 flex-row justify-between">
-          <Txt tone="onPrimary" className="text-xs opacity-95">
+          <Txt tone={tom} className="text-xs opacity-95">
             {Math.round(reserva.progresso * 100)}% da meta de {brl(reserva.meta)}
           </Txt>
-          <Txt tone="onPrimary" className="text-xs opacity-95">
+          <Txt tone={tom} className="text-xs opacity-95">
             {falta > 0 ? `faltam ${brl(falta)}` : "meta atingida"}
           </Txt>
         </View>
-        <View className="mt-4 rounded-2xl bg-black/25 p-3">
-          <Txt tone="onPrimary" className="text-xs opacity-95">
+        <View className={`mt-4 rounded-2xl p-3 ${caixa}`}>
+          <Txt tone={tom} className="text-xs opacity-95">
             Cobre os gastos do mês por
           </Txt>
-          <Txt w="semibold" tone="onPrimary" className="mt-0.5 text-lg">
+          <Txt w="semibold" tone={tom} className="mt-0.5 text-lg">
             {reserva.meses.toFixed(1).replace(".", ",")} meses
           </Txt>
         </View>
         {reserva.metaMes && reserva.porMes ? (
-          <View className="mt-2 rounded-2xl bg-black/25 p-3">
-            <Txt tone="onPrimary" className="text-xs opacity-95">
+          <View className={`mt-2 rounded-2xl p-3 ${caixa}`}>
+            <Txt tone={tom} className="text-xs opacity-95">
               Para chegar na meta até {monthLabel(reserva.metaMes).toLowerCase()}
             </Txt>
-            <Txt w="semibold" tone="onPrimary" className="mt-0.5 text-lg">
+            <Txt w="semibold" tone={tom} className="mt-0.5 text-lg">
               {brl(reserva.porMes)} por mês
             </Txt>
           </View>
