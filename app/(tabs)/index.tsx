@@ -358,8 +358,8 @@ function HeroPastel() {
             </Txt>
           </View>
         </View>
-        <View pointerEvents="none" style={{ position: "absolute", right: -14, top: -26 }}>
-          <Ilustracao3DInicio size={180} />
+        <View pointerEvents="none" style={{ position: "absolute", right: -18, top: -34 }}>
+          <Ilustracao3DInicio size={172} />
         </View>
       </View>
 
