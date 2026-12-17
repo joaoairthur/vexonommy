@@ -2,6 +2,7 @@ import { ChartPie, House, Receipt, Sparkles } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "../lib/theme";
 import { IconeGato } from "./IconeGato";
 
 type Props = {
@@ -24,6 +25,7 @@ const ITENS: Record<string, { titulo: string; icone: (cor: string) => ReactNode 
 /** Tema pastel no celular: barra escura flutuante, com a aba ativa num círculo branco. */
 export function BarraFlutuante({ state, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
+  const { claro } = useTheme();
   const baixo = Math.max(insets.bottom, Platform.OS === "android" ? 12 : 10);
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: baixo, alignItems: "center" }}>
@@ -33,7 +35,10 @@ export function BarraFlutuante({ state, navigateToTab }: Props) {
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          backgroundColor: NOITE,
+          // no escuro a barra fica um pouco mais clara que o fundo, com um contorno sutil
+          backgroundColor: claro ? NOITE : "#24222F",
+          borderWidth: claro ? 0 : 1,
+          borderColor: "rgba(255,255,255,0.12)",
           borderRadius: 40,
           padding: 6,
           width: "92%",
@@ -65,7 +70,7 @@ export function BarraFlutuante({ state, navigateToTab }: Props) {
                 backgroundColor: ativo ? "#FFFFFF" : "transparent",
               }}
             >
-              {item.icone(ativo ? NOITE : INATIVO)}
+              {item.icone(ativo ? "#111111" : INATIVO)}
             </Pressable>
           );
         })}

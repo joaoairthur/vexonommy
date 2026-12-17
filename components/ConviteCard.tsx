@@ -35,7 +35,7 @@ export function ConviteCard({ destaque: _destaque = false }: { destaque?: boolea
 
   // pastel: bloco lavanda com texto escuro (≥ 4,5:1); nos outros temas, degradê com texto branco
   const pastel = !!theme.pastel;
-  const tom = pastel ? "ink" : "onPrimary";
+  const tom = pastel ? "dark" : "onPrimary";
   const icone = pastel ? "#111111" : "#fff";
 
   const conteudo = (
@@ -69,7 +69,7 @@ export function ConviteCard({ destaque: _destaque = false }: { destaque?: boolea
       <Pressable
         onPress={enviar}
         accessibilityRole="button"
-        className={`mt-3 flex-row items-center justify-center rounded-full py-3.5 ${pastel ? "bg-ink" : "bg-white"}`}
+        className={`mt-3 flex-row items-center justify-center rounded-full py-3.5 ${pastel ? "bg-neutral-900" : "bg-white"}`}
       >
         <Send size={18} color={pastel ? "#fff" : "#16141F"} />
         <Txt w="semibold" tone={pastel ? "onPrimary" : "dark"} className="ml-2">

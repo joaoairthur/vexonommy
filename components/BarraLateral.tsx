@@ -31,8 +31,8 @@ function Item({ ativo, titulo, icone, ...resto }: { ativo: boolean; titulo: stri
       style={ativo ? { backgroundColor: theme.pastel ? theme.pastel.destaque : `${theme.primary}33` } : undefined}
       {...resto}
     >
-      {icone(ativo ? (theme.pastel ? theme.ink : theme.soft) : theme.muted, ativo ? 2.6 : 1.8)}
-      <Txt w={ativo ? "bold" : "medium"} tone={ativo ? undefined : "muted"} className="ml-3">
+      {icone(ativo ? (theme.pastel ? "#111111" : theme.soft) : theme.muted, ativo ? 2.6 : 1.8)}
+      <Txt w={ativo ? "bold" : "medium"} tone={ativo ? (theme.pastel ? "dark" : undefined) : "muted"} className="ml-3">
         {titulo}
       </Txt>
     </Pressable>

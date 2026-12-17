@@ -20,6 +20,8 @@ const tones = {
   expense: "text-expense",
   onPrimary: "text-white",
   dark: "text-neutral-900",
+  /** cor do fundo da tela (texto sobre um fundo na cor do texto) */
+  bg: "text-bg",
 } as const;
 
 interface TxtProps extends TextProps {

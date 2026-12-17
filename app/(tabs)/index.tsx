@@ -287,11 +287,12 @@ function MesesPilulas() {
             onPress={() => s.setMonth(m)}
             className={`flex-1 items-center rounded-full py-2.5 ${ativo ? "bg-ink" : "border border-ink/20 bg-surface/60"}`}
           >
-            <View className={`mb-1 h-1.5 w-1.5 rounded-full ${temDados ? (ativo ? "bg-white" : "bg-ink") : "bg-transparent"}`} />
-            <Txt w={ativo ? "semibold" : "regular"} tone={ativo ? "onPrimary" : "muted"} className="text-xs">
+            {/* escolhido: fundo na cor do texto (preto no claro, branco no escuro) e texto na cor do fundo */}
+            <View className={`mb-1 h-1.5 w-1.5 rounded-full ${temDados ? (ativo ? "bg-bg" : "bg-ink") : "bg-transparent"}`} />
+            <Txt w={ativo ? "semibold" : "regular"} tone={ativo ? "bg" : "muted"} className="text-xs">
               {monthShort(m)}
             </Txt>
-            <Txt w="semibold" tone={ativo ? "onPrimary" : "ink"} className="text-sm">
+            <Txt w="semibold" tone={ativo ? "bg" : "ink"} className="text-sm">
               {m.slice(2, 4)}
             </Txt>
           </Pressable>
